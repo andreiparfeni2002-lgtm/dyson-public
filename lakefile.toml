@@ -1,0 +1,21 @@
+name = "dyson"
+version = "0.1.0"
+keywords = ["math", "probability", "random matrices"]
+description = "Definitions and core results of random matrix theory, in mathlib style."
+license = "Apache-2.0"
+defaultTargets = ["Dyson"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-print `fun a ↦ b`
+autoImplicit = false
+weak.linter.mathlibStandardSet = true # mathlib's style linters, as warnings
+
+# Mathlib is pinned to the commit the library was designed against.
+# Bump this, `lean-toolchain` and `lake-manifest.json` together (`lake update`).
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "37d6c10fe026945369acfc04ed862ca6b6dfc97a"
+
+[[lean_lib]]
+name = "Dyson"

@@ -1,0 +1,392 @@
+\chapter{Ensembles}
+\label{chap:ensembles}
+
+A random matrix is described in the library by its law, a measure $\mu$ on the space of
+matrices over $\K = \R$ or $\C$. We follow Tao \cite{Tao}, Section~2.4, and write $A/\sqrt N$
+in the theorems. The Wigner matrix in \cite{AGZ}, (2.1.2), already includes the factor
+$N^{-1/2}$. The variance profile in \cite{EY}, Definition~2.1, is also that of $A/\sqrt N$.
+
+\section{Variance profiles and Wigner matrices}
+
+\begin{definition}[Variance profile]
+\label{def:HasVarianceProfile}
+\lean{ProbabilityTheory.HasVarianceProfile}
+\leanok % sync
+Let $S$ be a real $n \times n$ matrix and $\mu$ a measure on $n \times n$ matrices over $\K$,
+the index type being linearly ordered. Then $\mu$ \emph{has variance profile} $S$ if under
+$\mu$:
+\begin{enumerate}
+\item the matrix $A$ is Hermitian, almost surely;
+\item the entries $A_{ij}$, $i \le j$, are independent;
+\item every entry is square integrable and centred;
+\item $\E |A_{ij}|^2 = S_{ij}$ for all $i, j$.
+\end{enumerate}
+\end{definition}
+
+Such a $\mu$ is a probability measure, and $S$ is symmetric, nonnegative and determined by
+$\mu$. The entries need not be identically distributed, and no moment beyond the second is
+assumed.
+
+\begin{definition}[Wigner matrix]
+\label{def:IsWigner}
+\lean{ProbabilityTheory.IsWigner}
+\leanok % sync
+\uses{def:HasVarianceProfile} % sync
+$\mu$ is the law of a \emph{Wigner matrix} if it has a variance profile equal to $1$ off the
+diagonal. The variances on the diagonal are finite and otherwise free.
+\end{definition}
+
+\begin{definition}[Universal and generalized Wigner matrices]
+\label{def:IsGeneralizedWigner}
+\lean{ProbabilityTheory.IsUniversalWigner, ProbabilityTheory.IsGeneralizedWigner}
+\leanok % sync
+\uses{def:HasVarianceProfile} % sync
+$\mu$ is the law of a \emph{universal Wigner matrix} if it has a variance profile whose rows sum
+to the size $N$ of the matrix. It is the law of a \emph{generalized Wigner matrix} with
+constants $c$, $C$ if moreover $c \le S_{ij} \le C$ for all $i, j$.
+\end{definition}
+
+This is \cite{EY}, Definition~2.1, for the matrix multiplied by $\sqrt N$
+(Lemma~\ref{lem:ey_normalization}). Two things in that definition are not in the predicate: the
+book takes $c > 0$, and for complex Hermitian matrices it bounds from below the covariance
+matrix of the real and imaginary parts of each entry (Definition~\ref{def:HasNondegenerateCovariance}
+states that condition separately).
+
+\begin{definition}[Wigner matrix as a random variable]
+\label{def:HasWignerLaw}
+\lean{ProbabilityTheory.HasWignerLaw}
+\leanok % sync
+\uses{def:IsWigner} % sync
+A map $X$ from a measure space $(\Omega, P)$ to matrices \emph{is a Wigner matrix under} $P$ if
+it is almost everywhere measurable and its law is that of a Wigner matrix.
+\end{definition}
+
+\begin{definition}[Law of a Hermitian random matrix]
+\label{def:IsHermitianLaw}
+\lean{ProbabilityTheory.IsHermitianLaw}
+\leanok % sync
+$\mu$ is the \emph{law of a Hermitian random matrix} if it is a probability measure carried by
+Hermitian matrices. Every law with a variance profile is one.
+\end{definition}
+
+\begin{lemma}[Scaling]
+\label{lem:variance_profile_smul}
+\lean{ProbabilityTheory.HasVarianceProfile.map_smul}
+\leanok % sync
+\uses{def:HasVarianceProfile} % sync
+If $\mu$ has variance profile $S$ and $r$ is real, the law of $r A$ has variance profile
+$r^2 S$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+Each of the four conditions is preserved.
+\end{proof}
+
+\begin{lemma}[The normalization of Erd\H{o}s and Yau]
+\label{lem:ey_normalization}
+\lean{ProbabilityTheory.IsGeneralizedWigner.exists_hasVarianceProfile_map_smul}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:IsGeneralizedWigner} % sync
+If $\mu$ is the law of a generalized Wigner matrix of size $N \ge 1$ with constants $c$, $C$, then the
+law of $N^{-1/2} A$ has a variance profile whose rows sum to $1$ and whose entries lie between
+$c/N$ and $C/N$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:variance_profile_smul} % sync
+Lemma~\ref{lem:variance_profile_smul} with $r = N^{-1/2}$.
+\end{proof}
+
+\begin{lemma}[Second moment of the spectral measure]
+\label{lem:second_moment}
+\lean{ProbabilityTheory.HasVarianceProfile.integral_integral_sq_realSpectralMeasure,
+  ProbabilityTheory.IsUniversalWigner.integral_integral_sq_realSpectralMeasure_map_smul}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:IsGeneralizedWigner, def:realSpectralMeasure} % sync
+If $\mu$ has variance profile $S$ then
+$\E \int x^2 \, \mu_A(\dd x) = N^{-1} \sum_{i,j} S_{ij}$. For a universal Wigner matrix of size
+$N \ge 1$ divided by $\sqrt N$ this is $1$, the second moment of the semicircle distribution.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:variance_profile_smul, lem:moments_traces} % sync
+$\int x^2 \, \dd\mu_A = N^{-1} \operatorname{tr} A^2 = N^{-1} \sum_{i,j} |A_{ij}|^2$ for
+Hermitian $A$, by Lemma~\ref{lem:moments_traces}.
+\end{proof}
+
+\begin{lemma}[A row and the complementary minor]
+\label{lem:row_minor}
+\lean{ProbabilityTheory.HasVarianceProfile.indepFun_row_submatrix,
+  ProbabilityTheory.HasVarianceProfile.iIndepFun_apply_of_ne}
+\leanok % sync
+\uses{def:HasVarianceProfile} % sync
+If $\mu$ has a variance profile, then for each $i$ the entries $(A_{ik})_{k \ne i}$ of row $i$
+are independent, and the row $(A_{ik})_{k \ne i}$ is independent of the minor of $A$ obtained by
+removing row and column $i$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+The entries of the row left of the diagonal are almost surely conjugates of entries above the
+diagonal. So the row and the minor are, almost surely, functions of disjoint sets of entries on
+and above the diagonal.
+\end{proof}
+
+This is the independence that the Schur complement formula (Theorem~\ref{thm:schur}) exploits.
+
+\begin{definition}[Embedding into the complex numbers]
+\label{def:toComplex}
+\lean{RCLike.toComplex}
+\leanok % sync
+For $\K = \R$ or $\C$, $\iota : \K \to \C$ is the ring homomorphism
+$x \mapsto \re x + i \im x$: the inclusion of $\R$, or the identity of $\C$.
+\end{definition}
+
+\begin{lemma}[Real symmetric matrices as complex Hermitian matrices]
+\label{lem:toComplex}
+\lean{Matrix.IsHermitian.realSpectralMeasure_map_toComplex,
+  ProbabilityTheory.HasVarianceProfile.map_toComplex}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:toComplex, def:realSpectralMeasure} % sync
+A Hermitian matrix over $\K$ and its image under $\iota$, entry by entry, have the same
+spectral measure, and the image of a law with variance profile $S$ has variance profile $S$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:spectralMeasure, lem:realSpectralMeasure_eq, def:empirical, lem:empirical_map} % sync
+The characteristic polynomial of the image is the image of the characteristic polynomial, and
+$\iota$ preserves norms, conjugation and independence.
+\end{proof}
+
+The resolvent at a complex $z$ is a complex matrix. This lemma lets the theorems on global laws
+be stated for $\K = \R$ or $\C$ and proved for $\C$.
+
+\section{Constructions}
+
+\begin{definition}[Hermitian ensemble with given entry laws]
+\label{def:hermitianEnsemble}
+\lean{Matrix.hermitianOfUpper, Matrix.hermitianOfUpperCLM, ProbabilityTheory.hermitianEnsemble}
+\leanok % sync
+For a family $g = (g_{ij})_{i \le j}$ of scalars, $H(g)$ is the Hermitian matrix with entries
+$g_{ij}$ above the diagonal, $\overline{g_{ij}}$ below, and $\re g_{ii}$ on the diagonal. The
+map $H$ is real linear and continuous. Given a law $\nu_{ij}$ on $\K$ for each $i \le j$, the
+\emph{Hermitian ensemble} with entry laws $\nu$ is the law of $H(g)$ when the $g_{ij}$ are
+independent with laws $\nu_{ij}$.
+\end{definition}
+
+\begin{lemma}[Variance profile of a Hermitian ensemble]
+\label{lem:hermitianEnsemble_profile}
+\lean{ProbabilityTheory.hasVarianceProfile_hermitianEnsemble}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:hermitianEnsemble} % sync
+If the laws $\nu_{ij}$ are probability measures, centred with finite second moments, the
+Hermitian ensemble has a variance profile, given by those second moments (of the real part, on
+the diagonal).
+\end{lemma}
+\begin{proof}
+\leanok % sync
+The entries on and above the diagonal are the coordinates of a product measure, composed with
+the real part on the diagonal.
+\end{proof}
+
+\begin{lemma}[Every profile occurs]
+\label{lem:exists_profile}
+\lean{ProbabilityTheory.exists_hasVarianceProfile}
+\leanok % sync
+\uses{def:HasVarianceProfile} % sync
+Every symmetric matrix with nonnegative entries is the variance profile of some law.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:hermitianEnsemble, lem:hermitianEnsemble_profile} % sync
+Take the Hermitian ensemble with real Gaussian entries of the given variances.
+\end{proof}
+
+\begin{definition}[Standard complex Gaussian]
+\label{def:stdComplexGaussian}
+\lean{ProbabilityTheory.stdComplexGaussian}
+\leanok % sync
+The \emph{standard complex Gaussian} is the law of $x + i y$ with $x$, $y$ independent centred
+real Gaussians of variance $1/2$. It is normalized by $\E |z|^2 = 1$; mathlib's
+\code{stdGaussian ℂ} has variance $1$ in each of the two real directions.
+\end{definition}
+
+\begin{definition}[GOE and GUE]
+\label{def:gaussianEnsembles}
+\lean{ProbabilityTheory.gaussianOrthogonalEnsemble, ProbabilityTheory.gaussianUnitaryEnsemble}
+\leanok % sync
+\uses{def:hermitianEnsemble, def:stdComplexGaussian} % sync
+The \emph{Gaussian orthogonal ensemble} is the Hermitian ensemble over $\R$ with centred
+Gaussian entries of variance $1$ off the diagonal and $2$ on it. The \emph{Gaussian unitary
+ensemble} is the Hermitian ensemble over $\C$ with standard complex Gaussian entries off the
+diagonal and standard real Gaussian entries on it.
+\end{definition}
+
+Both are defined entrywise, as in \cite{AGZ}, Section~2.5.1. Their invariance is a theorem.
+
+\begin{definition}[Characteristic function of a law on matrices]
+\label{def:matrixCharFun}
+\lean{ProbabilityTheory.matrixCharFun}
+\leanok % sync
+For a measure $\mu$ on $m \times n$ matrices over $\K$ and a matrix $B$,
+\[ \varphi_\mu(B) = \int \exp\bigl( i \re \operatorname{tr}(B^* A) \bigr) \, \mu(\dd A). \]
+\end{definition}
+
+\begin{lemma}[The characteristic function determines the law]
+\label{lem:matrixCharFun_ext}
+\lean{MeasureTheory.Measure.ext_of_matrixCharFun}
+\leanok % sync
+\uses{def:matrixCharFun} % sync
+Two finite measures on matrices with the same characteristic function are equal.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+Every real linear form on the space of matrices is $A \mapsto \re \operatorname{tr}(B^* A)$ for
+some $B$, and mathlib has the uniqueness theorem for characteristic functions on a finite
+dimensional space.
+\end{proof}
+
+\begin{theorem}[Invariance of the GOE and the GUE]
+\label{thm:gaussian_invariance}
+\lean{ProbabilityTheory.gaussianOrthogonalEnsemble_map_conj,
+  ProbabilityTheory.gaussianUnitaryEnsemble_map_conj}
+\leanok % sync
+\uses{def:gaussianEnsembles} % sync
+The GOE is invariant under $A \mapsto U A U^{T}$ for $U$ orthogonal, and the GUE under
+$A \mapsto U A U^*$ for $U$ unitary.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{def:hermitianEnsemble, def:stdComplexGaussian, def:matrixCharFun, lem:matrixCharFun_ext} % sync
+The characteristic functions are $\exp(-\|B + B^T\|^2/4)$ for the GOE and
+$\exp(-\|B + B^*\|^2/8)$ for the GUE, with the Hilbert--Schmidt norm: each is a product over the
+positions on and above the diagonal of characteristic functions of Gaussians. These expressions
+are invariant under conjugation of $B$, and Lemma~\ref{lem:matrixCharFun_ext} concludes.
+\end{proof}
+
+The route through the density $\exp(-\operatorname{tr} A^2 / 4)$ was not taken: it would need
+Lebesgue measure on the space of Hermitian matrices, which the library does not define.
+
+\begin{definition}[Matrices with independent entries]
+\label{def:independentEnsemble}
+\lean{ProbabilityTheory.HasIndependentStandardizedEntries, ProbabilityTheory.independentEnsemble,
+  ProbabilityTheory.realGinibreEnsemble, ProbabilityTheory.complexGinibreEnsemble}
+\leanok % sync
+\uses{def:stdComplexGaussian} % sync
+A measure $\mu$ on $m \times n$ matrices \emph{has independent standardized entries} if under
+$\mu$ all the entries are independent, square integrable, centred, with $\E |A_{ij}|^2 = 1$.
+The \emph{independent ensemble} with entry laws $\nu_{ij}$ is the law of the matrix with
+independent entries of these laws; the real and complex \emph{Ginibre ensembles} have standard
+real, respectively complex, Gaussian entries.
+\end{definition}
+
+These are the data matrices of sample covariance matrices.
+
+\begin{definition}[Matrices of signs]
+\label{def:rademacher}
+\lean{ProbabilityTheory.rademacher, ProbabilityTheory.rademacherEnsemble,
+  ProbabilityTheory.complexRademacher, ProbabilityTheory.complexRademacherEnsemble}
+\leanok % sync
+\uses{def:hermitianEnsemble, def:empirical} % sync
+The \emph{Rademacher distribution} gives mass $1/2$ to each of $\pm 1$, and the \emph{complex
+sign distribution} mass $1/4$ to each of $(\pm 1 \pm i)/\sqrt 2$. The \emph{Rademacher ensemble}
+is the Hermitian ensemble all of whose entries on and above the diagonal are Rademacher signs;
+the \emph{complex Rademacher ensemble} has complex signs above the diagonal and real signs on
+it.
+\end{definition}
+
+\begin{lemma}[Matrices of signs are generalized Wigner matrices]
+\label{lem:rademacher_wigner}
+\lean{ProbabilityTheory.isGeneralizedWigner_rademacherEnsemble,
+  ProbabilityTheory.isGeneralizedWigner_complexRademacherEnsemble}
+\leanok % sync
+\uses{def:IsGeneralizedWigner, def:rademacher} % sync
+The Rademacher ensemble and the complex Rademacher ensemble are generalized Wigner matrices
+with $c = C = 1$, and their entries have absolute value $1$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:hermitianEnsemble, lem:hermitianEnsemble_profile, def:empirical, lem:integral_empirical} % sync
+Lemma~\ref{lem:hermitianEnsemble_profile}; every entry has second moment $1$.
+\end{proof}
+
+\begin{definition}[Centred Erd\H{o}s--R\'enyi matrix]
+\label{def:erdosRenyi}
+\lean{ProbabilityTheory.centredBernoulli, ProbabilityTheory.centredErdosRenyiEnsemble}
+\leanok % sync
+\uses{def:hermitianEnsemble} % sync
+For $0 < p < 1$, the \emph{centred Bernoulli distribution} is the law of
+$(B - p)/\sqrt{p(1-p)}$ with $B$ a Bernoulli variable of parameter $p$. The \emph{centred
+Erd\H{o}s--R\'enyi ensemble} is the Hermitian ensemble over $\R$ with zero diagonal and centred
+Bernoulli entries above it: the adjacency matrix of the random graph $G(n, p)$, centred and
+normalized to variance $1$.
+\end{definition}
+
+\begin{lemma}[It is a Wigner matrix]
+\label{lem:erdosRenyi_wigner}
+\lean{ProbabilityTheory.isWigner_centredErdosRenyiEnsemble}
+\leanok % sync
+\uses{def:IsWigner, def:erdosRenyi} % sync
+For $0 < p < 1$ the centred Erd\H{o}s--R\'enyi ensemble is the law of a Wigner matrix.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:hermitianEnsemble, lem:hermitianEnsemble_profile} % sync
+Lemma~\ref{lem:hermitianEnsemble_profile}; the profile is $1$ off the diagonal and $0$ on it.
+\end{proof}
+
+\section{Gaussian divisible ensembles}
+
+\begin{definition}[Gaussian divisible ensemble]
+\label{def:gaussianDivisible}
+\lean{ProbabilityTheory.gaussianDivisible}
+\leanok % sync
+For measures $\gamma$, $\mu$ on $n \times n$ matrices and a real $t$, the \emph{Gaussian
+divisible ensemble} is the law of
+\[ e^{-t/2} H_0 + \sqrt{1 - e^{-t}} \, G \]
+with $H_0$ of law $\mu$ and $G$ of law $\gamma$ independent. With $\gamma$ a Gaussian ensemble,
+$\mu$ a probability measure and $t \ge 0$, it is the law at time $t$ of the matrix
+Ornstein--Uhlenbeck process started from $\mu$, \cite{EY}, (12.21). For $t < 0$ the square root
+is $0$ in Lean and the definition gives the law of $e^{-t/2} H_0$.
+\end{definition}
+
+Only the law at a fixed time is defined; Dyson Brownian motion as a process is not in the
+library.
+
+\begin{lemma}[The flow preserves variance profiles]
+\label{lem:gaussianDivisible_profile}
+\lean{ProbabilityTheory.HasVarianceProfile.gaussianDivisible,
+  ProbabilityTheory.IsGeneralizedWigner.gaussianDivisible_gaussianUnitaryEnsemble}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:IsGeneralizedWigner, def:gaussianEnsembles, def:gaussianDivisible} % sync
+If $\mu$ has variance profile $S$ and $\gamma$ has variance profile $S'$, then for $t \ge 0$ the
+Gaussian divisible ensemble has variance profile $e^{-t} S + (1 - e^{-t}) S'$. In particular the
+flow towards the GUE of a complex generalized Wigner matrix is a generalized Wigner matrix with
+the same constants.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:hermitianEnsemble, lem:hermitianEnsemble_profile, def:stdComplexGaussian} % sync
+Independent families on the two factors of a product, combined index by index, form an
+independent family; the second moments add because $G$ is centred.
+\end{proof}
+
+\begin{theorem}[Stability and the semigroup property]
+\label{thm:gaussianDivisible_semigroup}
+\lean{ProbabilityTheory.gaussianDivisible_gaussianOrthogonalEnsemble_self,
+  ProbabilityTheory.gaussianDivisible_gaussianUnitaryEnsemble_self,
+  ProbabilityTheory.gaussianDivisible_gaussianDivisible_gaussianOrthogonalEnsemble,
+  ProbabilityTheory.gaussianDivisible_gaussianDivisible_gaussianUnitaryEnsemble}
+\leanok % sync
+\uses{def:gaussianEnsembles, def:gaussianDivisible} % sync
+For $s, t \ge 0$, the GOE and the GUE are invariant under their own flow, and the flow towards
+either, started from any probability measure, is a semigroup: running it for time $t$ and then
+for time $s$ is running it for time $s + t$.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{def:hermitianEnsemble, def:stdComplexGaussian} % sync
+For a centred Gaussian measure $\nu$ and independent $x$, $y$ of law $\nu$, $a x + b y$ has the
+law of $\sqrt{a^2 + b^2} \, x$: this follows from the invariance of $\nu \otimes \nu$ under
+rotations, which is in mathlib. It passes to the Hermitian ensembles entry by entry because $H$
+is real linear. The semigroup property is this stability applied to the two Gaussian terms.
+\end{proof}

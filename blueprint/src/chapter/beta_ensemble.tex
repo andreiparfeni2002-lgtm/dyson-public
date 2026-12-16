@@ -1,0 +1,275 @@
+\chapter{\texorpdfstring{$\beta$}{Beta}-ensembles and their loop equations}
+\label{chap:beta}
+
+A $\beta$-ensemble is a probability measure on configurations of $N$ real particles. No matrix
+appears in this chapter. For $\beta = 1, 2$ and the quadratic potential it is the law of the
+eigenvalues of the GOE and the GUE; that identification is Theorem~\ref{thm:gaussian_eigenvalues},
+which the library states and does not prove.
+
+\section{The ensemble}
+
+\begin{definition}[$\beta$-ensemble]
+\label{def:betaEnsemble}
+\lean{ProbabilityTheory.betaEnsembleWeight, ProbabilityTheory.betaEnsemblePartition,
+  ProbabilityTheory.betaEnsemble}
+\leanok % sync
+For a potential $V : \R \to \R$, a real $\beta$ and $N \in \N$, the \emph{weight} is
+\[ w(x) = \prod_{i < j} |x_j - x_i|^\beta \, \exp\Bigl( - \frac{\beta N}{2} \sum_i V(x_i) \Bigr),
+   \qquad x \in \R^N, \]
+the \emph{partition function} is $Z = \int w \in [0, \infty]$, and the \emph{$\beta$-ensemble}
+is the measure $Z^{-1} w(x) \, \dd x$ on $\R^N$. It is the zero measure when $Z$ is $0$ or
+$\infty$.
+\end{definition}
+
+We use the potential of \cite{BMP}, (1.1), but leave the particles unordered.
+Guionnet \cite{Gui}, Chapter~4, uses $\exp(-\beta N \sum V(x_i))$.
+Her potential is therefore half of ours.
+
+\begin{definition}[Confining potential]
+\label{def:IsConfiningPotential}
+\lean{ProbabilityTheory.IsConfiningPotential}
+\leanok % sync
+$V$ is \emph{confining} if it is continuous and $V(x) / \log |x| \to \infty$ as $|x| \to \infty$.
+\end{definition}
+
+\begin{definition}[Gaussian $\beta$-ensemble]
+\label{def:gaussianBetaEnsemble}
+\lean{ProbabilityTheory.gaussianBetaEnsemble}
+\leanok % sync
+\uses{def:betaEnsemble} % sync
+The \emph{Gaussian $\beta$-ensemble} is the $\beta$-ensemble with $V(x) = x^2/2$. It is meant
+for $\beta > 0$; for $\beta = 0$ and $N \ge 1$ the weight is constant and the ensemble is the
+zero measure. For background, not proved in the library: with this potential and a fixed
+$\beta > 0$ the particles are of order one and the empirical measure converges to the
+semicircle distribution on $[-2, 2]$.
+\end{definition}
+
+\begin{theorem}[Normalization]
+\label{thm:beta_normalization}
+\lean{ProbabilityTheory.integrable_betaEnsembleWeight, ProbabilityTheory.isProbabilityMeasure_betaEnsemble}
+\leanok % sync
+\uses{def:betaEnsemble, def:IsConfiningPotential} % sync
+For a confining potential and $\beta > 0$, the weight is integrable, $0 < Z < \infty$, and the
+$\beta$-ensemble is a probability measure, for every $N$.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+$|x_j - x_i| \le (1 + |x_i|)(1 + |x_j|)$, and each index occurs in $N - 1$ pairs, so
+$w(x) \le \prod_i g(x_i)$ with $g(t) = (1 + |t|)^{\beta (N-1)} \exp(-\frac{\beta N}{2} V(t))$.
+For a confining $V$, $(1 + |t|)^a e^{-c V(t)}$ is integrable for $a \ge 0$, $c > 0$. Positivity
+of $Z$: the weight is continuous and positive where the particles are distinct.
+\end{proof}
+
+\begin{lemma}[Symmetry]
+\label{lem:beta_symmetry}
+\lean{ProbabilityTheory.betaEnsembleWeight_comp_perm, ProbabilityTheory.betaEnsemble_map_comp_perm}
+\leanok % sync
+\uses{def:betaEnsemble} % sync
+The weight and the $\beta$-ensemble are invariant under relabelling the particles.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+The interaction is $|\prod_{i<j} (x_j - x_i)|^\beta$, the absolute value of a Vandermonde
+determinant, which a permutation changes by a sign.
+\end{proof}
+
+\section{Integration by parts}
+
+For $\beta \le 1$ the weight is continuous and has no derivative where two particles meet, and
+for $\beta < 1$ the function $w(x) / (x_i - x_j)$ is unbounded there and need not be integrable
+on $\R^N$. So one cannot integrate by parts term by term over the whole space. The proof below
+integrates by parts with a compactly supported cutoff, where only local integrability is
+needed, and removes the cutoff at the end.
+
+\begin{lemma}[Integral of a partial derivative]
+\label{lem:integral_partial_derivative}
+\lean{MeasureTheory.integral_eq_zero_of_hasDerivAt_update}
+\leanok % sync
+Let $F$ be continuous with compact support on $\R^N$. Suppose that on every line parallel to the
+$i$-th axis, outside a countable set, $F$ has derivative $F'$ in the $i$-th coordinate, and that
+$F'$ is integrable on $\R^N$. Then $\int F' = 0$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+By Fubini it is enough to treat one line, where it is the fundamental theorem of calculus for a
+continuous function differentiable off a countable set, which is in mathlib.
+\end{proof}
+
+\begin{lemma}[Derivative of the weight in one particle]
+\label{lem:weight_derivative}
+\lean{ProbabilityTheory.hasDerivAt_betaEnsembleWeight_update,
+  ProbabilityTheory.integrable_betaEnsembleWeight_mul_inv_sub_smul}
+\leanok % sync
+\uses{def:betaEnsemble} % sync
+Let $V$ be differentiable at $x_i$. Where particle $i$ meets no other particle, the weight is
+differentiable in $x_i$ with
+\[ \partial_i w = w \cdot \Bigl( \beta \sum_{j \ne i} \frac{1}{x_i - x_j}
+   - \frac{\beta N}{2} V'(x_i) \Bigr). \]
+For $\beta > 0$ and continuous $V$, $w(x)/(x_i - x_j)$ times a continuous function with compact
+support is integrable.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:beta_symmetry} % sync
+As a function of $x_i$ the weight is $\prod_{j \ne i} |x_j - x_i|^\beta
+e^{-\frac{\beta N}{2} V(x_i)}$ times a factor that does not depend on $x_i$. For the
+integrability, $w(x) / |x_i - x_j|$ is a continuous function times $|x_i - x_j|^{\beta - 1}$,
+which is locally integrable since $\beta - 1 > -1$.
+\end{proof}
+
+\begin{lemma}[The cutoff identity]
+\label{lem:cutoff_identity}
+\lean{ProbabilityTheory.integral_betaEnsembleWeight_cutoff_loopEquation}
+\leanok % sync
+\uses{def:betaEnsemble} % sync
+Let $\beta > 0$, $V$ and $f$ continuously differentiable, and $g$ continuously differentiable
+with compact support on $\R^N$. Summing over $i$ the integrations by parts of
+$x \mapsto g(x) f(x_i) w(x)$ in $x_i$ gives an identity between the integrals against $w$ of
+$g \sum_i f'(x_i)$, of $\frac{\beta}{2} g \sum_{i \ne j} \frac{f(x_i) - f(x_j)}{x_i - x_j}$, of
+$\frac{\beta N}{2} g \sum_i V'(x_i) f(x_i)$, and of $\sum_i \partial_i g \, f(x_i)$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:integral_partial_derivative, lem:weight_derivative} % sync
+Lemma~\ref{lem:integral_partial_derivative} applied to $g(x) f(x_i) w(x)$, whose partial
+derivative is given by Lemma~\ref{lem:weight_derivative}. The interaction terms
+$\sum_{j \ne i} f(x_i)/(x_i - x_j)$, summed over $i$, are symmetrized into half the sum of
+divided differences over pairs $i \ne j$; this symmetrization is pointwise in $x$.
+\end{proof}
+
+\section{The loop equations}
+
+Write $L_N = N^{-1} \sum_i \delta_{x_i}$ for the empirical measure of the configuration, and
+$f^{[1]}(u, v) = (f(u) - f(v))/(u - v)$ for the divided difference, equal to $f'(u)$ on the
+diagonal (mathlib's \code{dslope}).
+
+\begin{theorem}[Loop equation with a multiplier]
+\label{thm:loop_multiplier}
+\lean{ProbabilityTheory.betaEnsemble_loopEquation_smul_multiplier,
+  ProbabilityTheory.integral_betaEnsembleWeight_smul_multiplier_loopEquation,
+  ProbabilityTheory.integral_betaEnsembleWeight_smul_multiplier_loopEquation_real}
+\leanok % sync
+\uses{def:betaEnsemble} % sync
+Let $\beta > 0$, $V$ continuously differentiable with $w$ integrable, and $f$ bounded and
+continuously differentiable with bounded derivative, with values in a Banach space $E$ over
+$\K = \R$ or $\C$, such that $V'(x_i) f(x_i)$ is integrable for the $\beta$-ensemble. Let $\Phi$
+be a function of the configuration with values in $\K$, the field of scalars of $E$, bounded
+and continuously differentiable with bounded partial derivatives. Then
+\begin{align*}
+ \E \Bigl[ \Phi \int V' f \, \dd L_N \Bigr]
+ ={} & \E \Bigl[ \Phi \iint f^{[1]} \, \dd L_N \, \dd L_N \Bigr]
+   + \Bigl( \frac{2}{\beta} - 1 \Bigr) \frac{1}{N} \, \E \Bigl[ \Phi \int f' \, \dd L_N \Bigr] \\
+ & + \frac{2}{\beta N} \, \E \Bigl[ \frac{1}{N} \sum_i \partial_i \Phi \; f(x_i) \Bigr].
+\end{align*}
+$\Phi$ is not assumed symmetric.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{lem:cutoff_identity} % sync
+Apply the cutoff identity (Lemma~\ref{lem:cutoff_identity}) with $g = \chi_n \Phi$, where
+$\chi_n(x) = \chi(x/n)$ for a smooth bump $\chi$ equal to $1$ near the origin, and let
+$n \to \infty$ by dominated convergence. The divided differences are bounded by $\sup |f'|$,
+which is what makes the interaction term integrable for every $\beta > 0$ although its two
+halves need not be. The terms with $\partial_i \chi_n$ tend to $0$, and the term with
+$\partial_i \Phi$ is the last one. For complex $\Phi$, apply the real statement to
+$(\re \Phi, f)$ and to $(\im \Phi, i f)$.
+\end{proof}
+
+\begin{theorem}[First loop equation]
+\label{thm:loop_first}
+\lean{ProbabilityTheory.betaEnsemble_loopEquation, ProbabilityTheory.betaEnsemble_loopEquation_smul}
+\leanok % sync
+\uses{def:betaEnsemble} % sync
+With $\beta$, $V$ and $f$ as in Theorem~\ref{thm:loop_multiplier},
+\[ \E \int V' f \, \dd L_N = \E \iint f^{[1]} \, \dd L_N \, \dd L_N
+   + \Bigl( \frac{2}{\beta} - 1 \Bigr) \frac{1}{N} \, \E \int f' \, \dd L_N . \]
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{thm:loop_multiplier} % sync
+Theorem~\ref{thm:loop_multiplier} with $\Phi = 1$.
+\end{proof}
+
+This agrees with \cite{BMP}, and with \cite{Gui} after replacing her $V$ by $V/2$. The
+hypothesis that $V' f$ is integrable is not in the references and does not follow from the
+growth of $V$; the Lean file gives a confining potential for which it fails, and the equation
+with it.
+
+\begin{corollary}[Resolvent form and the Gaussian case]
+\label{cor:loop_resolvent}
+\lean{ProbabilityTheory.betaEnsemble_loopEquation_resolvent,
+  ProbabilityTheory.gaussianBetaEnsemble_loopEquation}
+\leanok % sync
+\uses{def:betaEnsemble, def:gaussianBetaEnsemble} % sync
+Let $s(z) = N^{-1} \sum_i (x_i - z)^{-1}$ and $s'(z) = N^{-1} \sum_i (x_i - z)^{-2}$, for
+$\im z \ne 0$. Under the hypotheses of Theorem~\ref{thm:loop_first} for $f(u) = (u - z)^{-1}$,
+\[ \E [ s(z)^2 ] + \Bigl( \frac{2}{\beta} - 1 \Bigr) \frac{1}{N} \E [ s'(z) ]
+   + \E \Bigl[ \frac1N \sum_i \frac{V'(x_i)}{x_i - z} \Bigr] = 0 . \]
+For the Gaussian $\beta$-ensemble with $N \ne 0$ and $\beta > 0$, exactly,
+\[ \E [ s(z)^2 ] + z \, \E [ s(z) ] + 1
+   + \Bigl( \frac{2}{\beta} - 1 \Bigr) \frac{1}{N} \E [ s'(z) ] = 0 . \]
+\end{corollary}
+\begin{proof}
+\leanok % sync
+\uses{def:IsConfiningPotential, thm:beta_normalization, thm:loop_first} % sync
+The divided difference of $u \mapsto (u - z)^{-1}$ is $-(u - z)^{-1} (v - z)^{-1}$. For
+$V(x) = x^2/2$, $x (x - z)^{-1} = 1 + z (x - z)^{-1}$.
+\end{proof}
+
+The Gaussian form is false for $N = 0$, where it would read $1 = 0$. As $N \to \infty$ it
+becomes $s^2 + z s + 1 = 0$, the equation of the semicircle distribution
+(Theorem~\ref{thm:semicircle_stieltjes}).
+
+\begin{theorem}[Loop equations of higher rank]
+\label{thm:loop_higher}
+\lean{ProbabilityTheory.betaEnsemble_loopEquation_prod,
+  ProbabilityTheory.betaEnsemble_loopEquation_smul_prod}
+\leanok % sync
+\uses{def:betaEnsemble} % sync
+With $\beta$, $V$ and $f$ as in Theorem~\ref{thm:loop_multiplier}, let $g_k$, $k \in S$, be
+finitely many bounded continuously differentiable functions with bounded derivatives, and
+$P = \prod_{k \in S} \int g_k \, \dd L_N$. Then
+\begin{align*}
+ \E \Bigl[ P \int V' f \, \dd L_N \Bigr]
+ ={} & \E \Bigl[ P \iint f^{[1]} \, \dd L_N \, \dd L_N \Bigr]
+   + \Bigl( \frac{2}{\beta} - 1 \Bigr) \frac{1}{N} \, \E \Bigl[ P \int f' \, \dd L_N \Bigr] \\
+ & + \frac{2}{\beta N^2} \sum_{k \in S} \E \Bigl[ \prod_{l \ne k} \int g_l \, \dd L_N
+   \cdot \int g_k' f \, \dd L_N \Bigr].
+\end{align*}
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{thm:loop_multiplier} % sync
+Theorem~\ref{thm:loop_multiplier} with $\Phi = P$, whose partial derivative in $x_i$ is
+$N^{-1} \sum_k g_k'(x_i) \prod_{l \ne k} \int g_l \, \dd L_N$.
+\end{proof}
+
+This is the hierarchy in \emph{moment form}: products of linear statistics, not centred. It is
+the identity displayed in the proof of \cite{Gui}, Lemma~4.17, before she linearizes. The
+equations for cumulants (\cite{BMP}, Theorem~A.1), the centred forms, and particles confined to
+an interval are not stated in the library.
+
+\begin{corollary}[Higher rank, resolvent form]
+\label{cor:loop_higher_resolvent}
+\lean{ProbabilityTheory.betaEnsemble_loopEquation_resolvent_prod,
+  ProbabilityTheory.gaussianBetaEnsemble_loopEquation_prod}
+\leanok % sync
+\uses{def:betaEnsemble, def:gaussianBetaEnsemble} % sync
+With the notation of Corollary~\ref{cor:loop_resolvent}, let $w_k$, $k \in S$, be finitely many
+points off the real axis and $P = \prod_{k \in S} s(w_k)$. Then
+\begin{align*}
+ & \E [ s(z)^2 P ] + \Bigl( \frac{2}{\beta} - 1 \Bigr) \frac{1}{N} \E [ s'(z) P ]
+   + \E \Bigl[ \frac1N \sum_i \frac{V'(x_i)}{x_i - z} \, P \Bigr] \\
+ & \quad + \frac{2}{\beta N^2} \sum_{k \in S} \E \Bigl[ \frac1N \sum_i
+   \frac{1}{(x_i - z)(x_i - w_k)^2} \prod_{l \ne k} s(w_l) \Bigr] = 0 ,
+\end{align*}
+and for the Gaussian $\beta$-ensemble with $N \ne 0$ the third term is
+$z \, \E[s(z) P] + \E[P]$. For nonempty $S$ this is \cite{BMP}, Proposition~A.3.
+\end{corollary}
+\begin{proof}
+\leanok % sync
+\uses{def:IsConfiningPotential, thm:beta_normalization, thm:loop_higher} % sync
+Theorem~\ref{thm:loop_higher} with $f(u) = (u - z)^{-1}$ and $g_k(u) = (u - w_k)^{-1}$. The
+last term of \cite{BMP} is written there as a derivative in $w_k$ of a divided difference of
+$s$; two lemmas of the library identify it with the sum above.
+\end{proof}

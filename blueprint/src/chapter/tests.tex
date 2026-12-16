@@ -1,0 +1,507 @@
+\chapter{Tests of the definitions}
+\label{chap:tests}
+
+A definition can typecheck even when its sign, normalization or convention differs from
+the intended one. Dyson tests its definitions by proving consequences that distinguish
+these choices. All statements in this chapter are proved. The files are
+\code{Dyson/Examples/KnownAnswers.lean}, \code{Hypotheses.lean},
+\code{Lindeberg.lean} and \code{LeanEval.lean}.
+
+\section{Known answers}
+
+\begin{lemma}[Known answers]
+\label{lem:known_answers}
+\lean{MeasureTheory.resolventTransform_dirac_eq_inv_ofReal_sub, Matrix.greenFunction_diagonal,
+  Matrix.quantile_realSpectralMeasure_one, ProbabilityTheory.semicircle_Icc,
+  ProbabilityTheory.marchenkoPastur_two_singleton_zero,
+  ProbabilityTheory.gaussianBetaEnsemble_two_one_map_apply_zero}
+\leanok % sync
+\uses{def:gaussianBetaEnsemble, def:realSpectralMeasure, def:greenFunction, def:quantile, def:semicircle, def:marchenkoPastur} % sync
+\begin{enumerate}
+\item The Stieltjes transform of $\delta_a$ is $(a - z)^{-1}$.
+\item The resolvent at $z$ of a diagonal matrix with entries $d_i$, all different from $z$, is
+  diagonal with entries $(d_i - z)^{-1}$. (If $z$ is one of the $d_i$ the resolvent is the zero
+  matrix, by Definition~\ref{def:greenFunction}, and the formula can fail: for the entries
+  $(0, 1)$ and $z = 0$ it gives the matrix with entries $(0, 1)$. It holds when every $d_i$ is
+  $z$, both sides being $0$ by the convention $0^{-1} = 0$.)
+\item The quantile function of the spectral measure of the identity matrix of size $N \ge 1$
+  is $1$ at every level $0 < t \le 1$. (Outside that range, and for $N = 0$, it is $0$.)
+\item The standard semicircle distribution gives mass $1$ to $[-2, 2]$.
+\item The Marchenko--Pastur distribution with ratio $2$ has an atom of mass $1/2$ at $0$.
+\item The Gaussian $\beta$-ensemble with one particle and $\beta = 2$ is the standard Gaussian.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:betaEnsemble, def:spectralMeasure, def:empirical, lem:stieltjes_empirical} % sync
+Each is a computation from the definition.
+\end{proof}
+
+\begin{lemma}[A matrix that is not Hermitian]
+\label{lem:non_hermitian}
+\lean{Matrix.realSpectralMeasure_one_neg_one_one_one_real,
+  Matrix.realSpectralMeasure_one_neg_one_one_one_complex,
+  Matrix.orderedEigenvalues_one_neg_one_one_one_real,
+  Matrix.orderedEigenvalues_one_neg_one_one_one_complex}
+\leanok % sync
+\uses{def:realSpectralMeasure, def:orderedEigenvalues} % sync
+The matrix with rows $(1, -1)$ and $(1, 1)$ has real spectral measure $0$ over $\R$ and
+$\delta_1$ over $\C$, and its ``ordered eigenvalues'' are $(0, 0)$ over $\R$ and $(1, 1)$ over
+$\C$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:spectralMeasure, def:quantile} % sync
+Its characteristic polynomial $(t - 1)^2 + 1$ has no real root, and the roots $1 \pm i$ over
+$\C$.
+\end{proof}
+
+This records what Definitions \ref{def:realSpectralMeasure} and \ref{def:orderedEigenvalues}
+return outside the Hermitian matrices: a value that depends on the field. It is why the
+predicates of Chapters \ref{chap:local} and \ref{chap:universality} that are written with them
+ask for Hermitian matrices, or are documented as meaningful only there.
+
+\section{The predicates are neither empty nor trivial}
+
+\begin{lemma}[Stochastic domination has content]
+\label{lem:prec_tests}
+\lean{ProbabilityTheory.stochasticallyDominated_const, ProbabilityTheory.not_stochasticallyDominated_natCast}
+\leanok % sync
+\uses{def:StochasticallyDominated} % sync
+Every constant is stochastically dominated by $1$. Over probability measures, the family
+$X_N = N$ is not. (Over the zero measures everything is dominated by everything.)
+\end{lemma}
+\begin{proof}
+\leanok % sync
+$N^\varepsilon$ eventually exceeds a constant, and never exceeds $N$ for $\varepsilon < 1$.
+\end{proof}
+
+\begin{lemma}[The zero matrix]
+\label{lem:zero_matrix_tests}
+\lean{ProbabilityTheory.not_isDelocalizedOn_dirac_zero, ProbabilityTheory.not_hasOptimalDensity_dirac_zero,
+  ProbabilityTheory.not_hasOptimalDensity_exp_smul_dirac_zero,
+  ProbabilityTheory.not_hasSpectralBound_dirac_I_smul_one}
+\leanok % sync
+\uses{def:delocalization, def:rigidity} % sync
+The law of the zero matrix is not delocalized and does not have the density on the optimal
+scale. Measures of total mass $e^{-N}$ do not have the density on the optimal scale either.
+The law of $i \cdot 1$ does not satisfy the spectral bound $0$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:realSpectralMeasure, lem:realSpectralMeasure_eq, def:empirical, def:semicircle} % sync
+For the zero matrix each coordinate vector is a unit eigenvector, and the spectral measure is
+$\delta_0$. The second statement holds because the predicate asks for probability measures;
+without that clause it would be satisfied, the total mass being below every power of $N$. The
+third holds because the spectral bound is on complex eigenvalues.
+\end{proof}
+
+\begin{lemma}[The local laws have content]
+\label{lem:local_law_tests}
+\lean{ProbabilityTheory.not_hasAveragedLocalLaw_dirac_zero,
+  ProbabilityTheory.not_hasEntrywiseLocalLaw_dirac_zero,
+  ProbabilityTheory.resolventTransform_semicircle_ne_neg_inv, Matrix.greenFunction_zero,
+  ProbabilityTheory.inv_mul_I_mem_spectralDomain}
+\leanok % sync
+\uses{def:spectralDomain, def:local_laws, def:greenFunction, def:semicircle} % sync
+For $0 < \tau \le 1$ the law of the zero matrix satisfies neither the averaged nor the entrywise
+local law with parameter $\tau$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:StochasticallyDominated, lem:stieltjes_im, thm:semicircle_stieltjes, lem:known_answers} % sync
+The point $z = i / \tau$ is in $\mathbf{S}_N(\tau)$ for every $N \ge 1$. The resolvent of the
+zero matrix at $z$ is $-z^{-1}$ times the identity. The number $s = -z^{-1}$ gives
+$s^2 + z s + 1 = z^{-2} \ne 0$, so it is not $m_{sc}(z)$ (Theorem~\ref{thm:semicircle_stieltjes}):
+the normalized trace and each diagonal entry of the resolvent are at a distance $\delta > 0$
+from $m_{sc}(z)$ that does not depend on $N$. The errors allowed at $z$ are at most
+$N^{\varepsilon - 1}$ for the averaged law and, since $\im m_{sc}(z) \le 1$ and $\eta \ge 1$, at
+most $2 N^{\varepsilon - 1/2}$ for the entrywise law. They tend to $0$ for $\varepsilon = 1/2$
+and $\varepsilon = 1/4$ respectively.
+\end{proof}
+
+With Lemma~\ref{lem:local_law_tau} this tests both ranges of the parameter: for $\tau > 1$
+only the condition that the measures are probability measures remains.
+
+\begin{definition}[Five deterministic matrices]
+\label{def:test_matrices}
+\lean{ProbabilityTheory.classicalDiagonal, ProbabilityTheory.twoLevelDiagonal,
+  ProbabilityTheory.rampDiagonal, ProbabilityTheory.shiftedRampDiagonal,
+  ProbabilityTheory.outlierDiagonal}
+\leanok % sync
+\uses{def:quantile, def:semicircle} % sync
+The \emph{classical diagonal matrix} of size $N$ is the diagonal matrix with entries
+$\sqrt N \gamma_k$, $k < N$, where $\gamma_k = Q_{\rho_{sc}}((k+1)/N)$ is the classical location
+of index $k$. The \emph{two-level diagonal matrix} of size $N$ is the diagonal matrix with
+entries $0$ for the indices $k$ with $2k < N$ and $\sqrt N$ for the others. The \emph{ramp
+diagonal matrix} of size $N$ is the diagonal matrix with entries $\sqrt N \, k / N$, $k < N$,
+and the \emph{ramp translated by $a$} has the entries $\sqrt N (a + k / N)$.
+The \emph{outlier diagonal matrix} is the classical diagonal matrix with its last entry
+replaced by $3 \sqrt N$. They are inputs of the tests below and are used nowhere else.
+\end{definition}
+
+\begin{lemma}[Rigidity and outliers]
+\label{lem:rigidity_tests}
+\lean{ProbabilityTheory.hasRigidity_dirac_classicalDiagonal,
+  ProbabilityTheory.hasNoOutliers_dirac_classicalDiagonal,
+  ProbabilityTheory.not_hasRigidity_dirac_zero,
+  ProbabilityTheory.not_hasNoOutliers_dirac_three_sqrt_smul_one}
+\leanok % sync
+\uses{def:rigidity, def:test_matrices} % sync
+The law of the classical diagonal matrix is rigid and has no outliers. The law of the zero
+matrix is not rigid. The law of $3 \sqrt N$ times the identity has outliers.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:StochasticallyDominated, def:spectralMeasure, def:realSpectralMeasure, lem:realSpectralMeasure_eq, def:orderedEigenvalues, lem:diagonal_real, def:empirical, lem:empirical_map, def:quantile, def:semicircle, lem:semicircle_quantiles} % sync
+The classical locations are in increasing order and in $[-2, 2]$
+(Lemma~\ref{lem:semicircle_quantiles}). So the ordered eigenvalues of the classical diagonal
+matrix divided by $\sqrt N$ are the classical locations (Lemma~\ref{lem:diagonal_real}): the
+deviations in the definition of rigidity are all $0$, and no eigenvalue is larger than $2$ in
+absolute value. The largest eigenvalue of the zero matrix is $0$ and its classical location is
+$Q_{\rho_{sc}}(1) = 2$, while the error allowed for it is $N^{\varepsilon - 2/3}$. The matrix
+$3 \sqrt N \cdot 1$ divided by $\sqrt N$ has the eigenvalue $3$, and
+$2 + N^{-2/3 + \varepsilon} < 3$ for $\varepsilon = 1/3$ and $N \ge 2$.
+\end{proof}
+
+The first statement shows that rigidity can be satisfied, and that the two quantiles it
+compares are taken at the same levels.
+
+\begin{lemma}[The density on the optimal scale, with and without rigidity]
+\label{lem:density_tests}
+\lean{ProbabilityTheory.hasOptimalDensity_dirac_classicalDiagonal,
+  ProbabilityTheory.hasOptimalDensity_dirac_outlierDiagonal,
+  ProbabilityTheory.not_hasRigidity_dirac_outlierDiagonal,
+  ProbabilityTheory.not_hasNoOutliers_dirac_outlierDiagonal,
+  ProbabilityTheory.abs_semicircle_real_Iic_sub_empirical_quantile_le,
+  ProbabilityTheory.abs_empirical_real_sub_le_of_forall_ne}
+\leanok % sync
+\uses{def:rigidity, def:empirical, def:quantile, def:semicircle, def:test_matrices} % sync
+The laws of the classical diagonal matrix and of the outlier diagonal matrix
+(Definition~\ref{def:test_matrices}) both have the density on the optimal scale. The second is
+not rigid and has an outlier.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:StochasticallyDominated, def:realSpectralMeasure, def:orderedEigenvalues, lem:diagonal_real, lem:kolmogorov_intervals, lem:semicircle_quantiles} % sync
+Let $F$ be the distribution function of $\rho_{sc}$ and $F_N$ that of the empirical measure of
+the classical locations $\gamma_k$, $k < N$. By Lemma~\ref{lem:semicircle_quantiles},
+$\gamma_k \le x$ if and only if $(k+1)/N \le F(x)$, and for the empirical measure of a
+nondecreasing family $\gamma_k \le x$ if and only if $(k+1)/N \le F_N(x)$. Two numbers of
+$[0, 1]$ that are above the same levels $(k+1)/N$ differ by at most $1/N$, so
+$|F - F_N| \le 1/N$, and by Lemma~\ref{lem:kolmogorov_intervals} the two measures differ by at
+most $2/N$ on every interval. The spectral measure of the classical diagonal matrix divided by
+$\sqrt N$ is that empirical measure (Lemma~\ref{lem:diagonal_real}), and
+$2/N \le N^{-1+\varepsilon}$ for large $N$.
+
+Changing one of $N$ points changes the mass of a set by at most $1/N$. So for the outlier
+diagonal matrix the distribution functions differ by at most $2/N$ and the measures by at most
+$4/N$ on every interval. Its largest eigenvalue after division by $\sqrt N$ is $3$, at distance
+$1$ from the classical location $Q_{\rho_{sc}}(1) = 2$, while the error allowed there is
+$N^{\varepsilon - 2/3}$; and $3 > 2 + N^{-2/3+\varepsilon}$ for $\varepsilon = 1/3$ and
+$N \ge 2$.
+\end{proof}
+
+A single outlier therefore shows why Theorem~\ref{thm:rigidity_from_density} assumes
+the absence of outliers. Optimal density alone does not imply rigidity.
+
+\begin{lemma}[Universality is a comparison]
+\label{lem:universality_tests}
+\lean{ProbabilityTheory.not_hasFixedEnergyUniversality_dirac_zero_dirac_sqrt_smul_one,
+  ProbabilityTheory.hasFixedEnergyUniversality_of_measure_univ_le,
+  ProbabilityTheory.HasFixedEnergyUniversality.tendsto_measureReal_univ_sub}
+\leanok % sync
+\uses{def:orderedEigenvalues, def:energy_universality} % sync
+The laws of the zero matrix and of $\sqrt N$ times the identity are not comparable at the energy
+$0$ in the sense of fixed energy universality. Fixed energy universality forces the total
+masses of the two sequences to have a difference that tends to $0$, when the measures are
+finite and the ordered eigenvalues are measurable for both. (The Lean statement is about the
+masses as real numbers, which are $0$ for a measure of infinite mass.) Any two sequences
+of measures of total mass at most $e^{-N}$, carried by Hermitian matrices, are comparable.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:spectralMeasure, def:realSpectralMeasure, lem:realSpectralMeasure_eq, def:empirical, lem:empirical_map, def:quantile, def:semicircle, def:correlationMeasure, def:eigenvalueCorrelationMeasure, lem:orderedEigenvalues_measurable, def:localCorrelationMeasure} % sync
+For the first, a one-point test function has integral $N$ against one local correlation measure
+and $0$ against the other. For the second, take $k = 0$ and the test function $1$. For the
+third, the local correlation measures have mass at most $N^k e^{-N}$.
+\end{proof}
+
+\begin{lemma}[Averaged energy universality has content]
+\label{lem:averaged_energy_tests}
+\lean{ProbabilityTheory.not_hasAveragedEnergyUniversality_dirac_zero_dirac_sqrt_smul_one,
+  ProbabilityTheory.HasAveragedEnergyUniversality.tendsto_measureReal_univ_sub}
+\leanok % sync
+\uses{def:orderedEigenvalues, def:energy_universality} % sync
+Let $0 \le \xi < 1$. The laws of the zero matrix and of $\sqrt N$ times the identity are not
+comparable at the energy $0$ on the scale $N^{-1+\xi}$ in the sense of averaged energy
+universality. On every scale, averaged energy universality forces the total masses of the two
+sequences to have a difference that tends to $0$, when the ordered eigenvalues are measurable
+for both. (As in Lemma~\ref{lem:universality_tests}, the masses are real numbers, $0$ for a
+measure of infinite mass.)
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:spectralMeasure, def:realSpectralMeasure, lem:realSpectralMeasure_eq, def:empirical, lem:empirical_map, def:quantile, def:semicircle, def:correlationMeasure, def:eigenvalueCorrelationMeasure, lem:orderedEigenvalues_measurable, def:localCorrelationMeasure} % sync
+Take one point and the function $O(x) = \max(1 - |x|, 0)$, and let $N \ge 16$ be so large that
+$b = N^{-1+\xi} \le 1/2$. At an energy $|x| \le b$ the density $\rho_{sc}(x)$ is at least $1/8$.
+For $\sqrt N \cdot 1$ the rescaled eigenvalues $N \rho_{sc}(x) (1 - x)$ are then at least
+$N / 16 \ge 1$ and the integral of $O$ against the local correlation measure at $x$ is $0$. For
+the zero matrix that integral is $N \, O(-N \rho_{sc}(x) x) \ge 0$, and it is at least $N/2$ for
+$|x| \le 1/N$, where $N \rho_{sc}(x) |x| \le 1/\pi$. The integrals are continuous in $x$
+(they are finite sums), so the integral of the difference over $[-b, b]$ is at least its
+integral over $[-1/N, 1/N]$, which is at least $1$; and $(2b)^{-1} \ge 1$. For the masses, take
+$k = 0$ and the test function $1$: the integrand is the difference of the masses at every
+energy, and its average over the window is that difference.
+\end{proof}
+
+The second statement holds on every scale, and for $\xi < 1$ it is where the normalization
+$(2b)^{-1}$ of the average is tested: for $k = 0$ and the test function $1$, the integral over
+the window without that factor is $2 N^{\xi - 1}$ times the difference of the masses, which
+tends to $0$ whenever those differences are bounded. The first statement does not test the
+normalization: its integral over the window is at least $1$ with or without the factor. In the
+first, the density is taken at the running energy $x$, as in the definition.
+
+\begin{lemma}[Fixed gap universality is not reflexive]
+\label{lem:fixed_gap_test}
+\lean{ProbabilityTheory.not_hasFixedGapUniversality_dirac_twoLevelDiagonal,
+  ProbabilityTheory.orderedEigenvalues_twoLevelDiagonal}
+\leanok % sync
+\uses{def:orderedEigenvalues, def:test_matrices, def:gap_universality} % sync
+The laws of the two-level diagonal matrices (Definition~\ref{def:test_matrices}) are not
+comparable with themselves in the sense of fixed gap universality.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:realSpectralMeasure, lem:diagonal_real, def:quantile, def:semicircle, lem:semicircle_quantiles, def:rescaledGaps} % sync
+The ordered eigenvalues of the two-level diagonal matrix are its diagonal entries
+(Lemma~\ref{lem:diagonal_real}). Take $N = 4K$, one gap, the function
+$O(x) = \max(1 - |x|, 0)$ and the margin $\alpha = 1/4$; indices start at $0$. The gap after the
+label $2K - 1$ is the jump from $0$ to $1$. The classical location of that label is the median
+$Q_{\rho_{sc}}(1/2) = 0$ (Lemma~\ref{lem:semicircle_quantiles}), where the density is $1/\pi$,
+so the rescaled gap is $-N/\pi \le -1$ and $O$ vanishes there. The gap after the label $2K$ is
+$0$, where $O$ is $1$. Both labels are in $[N/4, 3N/4]$ and the two expectations differ by
+$1$, for every $K \ge 1$.
+\end{proof}
+
+\begin{lemma}[Gap universality: a pair accepted and a pair rejected]
+\label{lem:gap_tests}
+\lean{ProbabilityTheory.hasFixedGapUniversality_dirac_zero_dirac_one,
+  ProbabilityTheory.not_hasAveragedGapUniversality_dirac_zero_dirac_rampDiagonal,
+  ProbabilityTheory.not_hasAveragedGapUniversality_dirac_zero_dirac_shiftedRampDiagonal,
+  Matrix.rescaledGaps_smul_one, ProbabilityTheory.orderedEigenvalues_rampDiagonal,
+  ProbabilityTheory.orderedEigenvalues_shiftedRampDiagonal}
+\leanok % sync
+\uses{def:orderedEigenvalues, def:test_matrices, def:rescaledGaps, def:gap_universality} % sync
+The laws of the zero matrix and of the identity matrix are comparable in the sense of fixed gap
+universality. For $0 \le \xi < 1$, the laws of the zero matrix and of the ramp diagonal matrix
+(Definition~\ref{def:test_matrices}), translated by any real number $a$ or not, are not
+comparable in the sense of averaged gap universality on the scale $N^{-1+\xi}$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:spectralMeasure, def:realSpectralMeasure, lem:realSpectralMeasure_eq, lem:diagonal_real, def:empirical, lem:empirical_map, def:quantile, def:semicircle, lem:semicircle_quantiles_bulk} % sync
+All the eigenvalues of a multiple of the identity are equal, so its rescaled gaps of indices in
+range are $0$; and for $j \le (1 - \alpha) N$ the $n$ gaps after the label $j$ are in range as
+soon as $\alpha N \ge n + 1$. Hence both expectations are $O(0)$, whatever the two labels.
+
+For the second statement take one gap, $O(x) = \max(1 - |x|, 0)$, the margin $1/4$ and the centre
+$j_0 = \lfloor N/2 \rfloor$, with $N \ge 8$ so large that $N^\xi \le N/8$. The labels $j$ of the
+window are between $N/4$ and $5N/8$, so the levels $(j+1)/N$ are in $[1/8, 7/8]$ and the density
+at the classical location $\gamma_j$ is between $1/8$ and $1/\pi$
+(Lemma~\ref{lem:semicircle_quantiles_bulk}). The ordered eigenvalues of the ramp translated by
+$a$, divided by $\sqrt N$, are $a + k/N$ (Lemma~\ref{lem:diagonal_real}): every gap is $-1/N$,
+whatever $a$, and the rescaled gap is $-\rho_{sc}(\gamma_j)$, where $O$ is at most $7/8$. For the zero matrix $O$ is
+$1$. Each of the $2 \lfloor N^\xi \rfloor + 1 \ge N^\xi$ terms of the sum is at least $1/8$, so
+the average is at least $1/16$.
+\end{proof}
+
+\begin{lemma}[The two rescalings of the gaps are not interchangeable]
+\label{lem:gap_rescalings}
+\lean{ProbabilityTheory.not_hasAveragedGapUniversalityAtEigenvalue_dirac_zero_dirac_rampDiagonal,
+  ProbabilityTheory.hasAveragedGapUniversalityAtEigenvalue_dirac_zero_dirac_shiftedRampDiagonal,
+  Matrix.rescaledGapsAtEigenvalue_smul_one}
+\leanok % sync
+\uses{def:test_matrices, def:rescaledGaps, def:gap_universality} % sync
+Let $0 \le \xi < 1$. With the gaps rescaled by the density at the eigenvalue, the laws of the
+zero matrix and of the ramp diagonal matrix are not comparable in the sense of averaged gap
+universality on the scale $N^{-1+\xi}$, for the test function $\max(1 - |x|, 0)$ and the margin
+$1/4$. For the ramp translated by $a \ge 2$ (Definition~\ref{def:test_matrices}) and the zero
+matrix, the two laws are comparable in that sense, for every test function, every margin and
+every $\xi < 1$; with the density at the classical location they are not, by
+Lemma~\ref{lem:gap_tests}.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:spectralMeasure, def:realSpectralMeasure, lem:realSpectralMeasure_eq, def:orderedEigenvalues, def:empirical, lem:empirical_map, def:quantile, def:semicircle, lem:semicircle_quantiles_bulk, lem:gap_tests} % sync
+For the ramp the normalized eigenvalue of label $j$ is $j/N$, in $[1/4, 7/8]$ for the labels of
+the window of Lemma~\ref{lem:gap_tests}, where the density is between $1/8$ and $1/\pi$
+(Lemma~\ref{lem:semicircle_quantiles_bulk}); the gap rescaled at the eigenvalue is minus that
+density, and the rest is the proof of Lemma~\ref{lem:gap_tests}. For $a \ge 2$ every normalized
+eigenvalue $a + j/N$ is outside $(-2, 2)$, the density there is $0$, and every gap rescaled at
+the eigenvalue is $0$, as for the zero matrix; the labels of a window around a label of the
+bulk are in range for large $N$.
+\end{proof}
+
+\begin{lemma}[Bulk eigenvalue convergence: a law accepted and a law rejected]
+\label{lem:bulk_convergence_tests}
+\lean{ProbabilityTheory.hasBulkEigenvalueConvergence_dirac_classicalDiagonal,
+  ProbabilityTheory.not_hasBulkEigenvalueConvergence_dirac_shiftedRampDiagonal}
+\leanok % sync
+\uses{def:bulk_eigenvalue_convergence, def:test_matrices} % sync
+The law of the classical diagonal matrix satisfies bulk eigenvalue convergence
+(Definition~\ref{def:bulk_eigenvalue_convergence}). The law of the ramp translated by $a \ge 2$
+does not.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:rigidity_bulk_convergence, def:orderedEigenvalues, def:quantile, def:semicircle, lem:semicircle_quantiles, lem:rigidity_tests, lem:gap_tests} % sync
+The first is rigid (Lemma~\ref{lem:rigidity_tests}), and rigidity gives bulk eigenvalue
+convergence (Lemma~\ref{lem:rigidity_bulk_convergence}). For the second, the normalized
+eigenvalue of label $j$ is $a + j/N \ge 2 + j/N$ and the classical location is at most $2$
+(Lemma~\ref{lem:semicircle_quantiles}); for $j = \lfloor N/2 \rfloor$ and $N \ge 2$ the
+distance is at least $1/4$, with probability $1$.
+\end{proof}
+
+So the choice between the two rescalings can change the answer, for Hermitian probability
+laws. These laws are far from Wigner matrices; the lemmas are about the definitions. A
+statement passing from one rescaling to the other needs a hypothesis keeping the eigenvalues
+near their classical locations. Theorem~\ref{thm:gap_transfer} is that statement, under bulk
+eigenvalue convergence of both sequences, and Lemma~\ref{lem:bulk_convergence_tests} shows
+that the translated ramp, for which the two rescalings disagree, does not satisfy its
+hypothesis.
+
+\begin{lemma}[Bulk eigenvalue convergence is strictly weaker than rigidity]
+\label{lem:bulk_convergence_outlier}
+\lean{ProbabilityTheory.hasBulkEigenvalueConvergence_dirac_outlierDiagonal,
+  ProbabilityTheory.exists_hasBulkEigenvalueConvergence_not_hasRigidity}
+\leanok % sync
+\uses{def:rigidity, def:bulk_eigenvalue_convergence, def:test_matrices} % sync
+The law of the outlier diagonal matrix satisfies bulk eigenvalue convergence but fails
+rigidity. Thus the converse of Lemma~\ref{lem:rigidity_bulk_convergence} fails.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:spectralMeasure, def:realSpectralMeasure, lem:realSpectralMeasure_eq, def:orderedEigenvalues, lem:orderedEigenvalues, lem:diagonal_real, def:empirical, lem:empirical_map, def:quantile, lem:quantile_empirical, def:semicircle, lem:semicircle_quantiles, lem:density_tests} % sync
+Only the last eigenvalue moves, from $2$ to $3$ after normalization.
+For any fixed margin $\alpha>0$, take $N$ large enough that $\alpha N>1$.
+Every zero-based bulk label satisfies $j\le (1-\alpha)N<N-1$, so its eigenvalue is
+exactly $Q_{\rho_{sc}}((j+1)/N)$. The failure of rigidity at the last label was proved
+in Lemma~\ref{lem:density_tests}.
+\end{proof}
+
+\section{The hypotheses of the theorems can be met}
+
+A theorem whose hypotheses nothing satisfies is true and says nothing. For the unproved
+statements this is the only check available.
+
+\begin{lemma}[Hypotheses of the proved theorems]
+\label{lem:hypotheses_proved}
+\lean{ProbabilityTheory.exists_isWigner_lindebergCondition,
+  ProbabilityTheory.exists_hasWignerLaw_lindebergCondition,
+  ProbabilityTheory.exists_hasIndependentStandardizedEntries_integral_norm_pow_four_le}
+\leanok % sync
+\uses{def:IsWigner, def:HasWignerLaw, def:independentEnsemble, def:LindebergCondition} % sync
+The matrices of random signs satisfy the hypotheses of the semicircle law, for a sequence of
+laws and on one probability space, and matrices of independent signs those of the
+Marchenko--Pastur law with ratio $1$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:IsGeneralizedWigner, def:hermitianEnsemble, def:rademacher, lem:rademacher_wigner, def:moment_conditions, def:empirical, lem:integral_empirical, lem:empirical_map, lem:lindeberg_sufficient} % sync
+Lemma~\ref{lem:rademacher_wigner}; bounded entries satisfy the Lindeberg condition
+(Lemma~\ref{lem:lindeberg_sufficient}). The probability space is a product over the sizes.
+\end{proof}
+
+\begin{lemma}[Hypotheses of the unproved theorems]
+\label{lem:hypotheses_unproved}
+\lean{ProbabilityTheory.exists_isGeneralizedWigner_hasMomentBounds,
+  ProbabilityTheory.exists_isSubexponentialWigner,
+  ProbabilityTheory.exists_isWigner_hasMomentBounds_apply_self_eq_zero,
+  ProbabilityTheory.exists_isGeneralizedWigner_hasMomentBound_real,
+  ProbabilityTheory.exists_isGeneralizedWigner_hasNondegenerateCovariance}
+\leanok % sync
+\uses{def:IsWigner, def:IsGeneralizedWigner, def:moment_conditions, def:HasNondegenerateCovariance} % sync
+The matrices of random signs satisfy the hypotheses of the local laws and of rigidity
+(Theorems \ref{thm:local_law_generalized}, \ref{thm:rigidity_generalized},
+Corollary~\ref{cor:local_law_subexp}) and of the real universality theorems. A matrix of signs
+with zero diagonal satisfies those of Theorem~\ref{thm:local_law_wigner}. The matrices of complex
+signs satisfy the hypotheses of the complex universality theorems, with nondegenerate
+covariance of constant $1/2$; none of these examples is Gaussian.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:toComplex, lem:toComplex, def:hermitianEnsemble, lem:hermitianEnsemble_profile, def:rademacher, lem:rademacher_wigner, def:erdosRenyi, lem:erdosRenyi_wigner, def:empirical, lem:integral_empirical, lem:empirical_map} % sync
+Lemma~\ref{lem:rademacher_wigner}: the entries have absolute value $1$, so every moment is at
+most $1$ and the tails are subexponential.
+\end{proof}
+
+\section{The Lindeberg condition is needed}
+
+\begin{definition}[Tent function]
+\label{def:tentFunction}
+\lean{ProbabilityTheory.tentFunction}
+\leanok % sync
+The \emph{tent function} is $f(x) = \max(1 - 4|x|, 0)$, a bounded continuous function equal to
+$1$ at $0$ and vanishing outside $[-1/4, 1/4]$.
+\end{definition}
+
+\begin{theorem}[The semicircle law fails for sparse Erd\H{o}s--R\'enyi matrices]
+\label{thm:lindeberg_fails}
+\lean{ProbabilityTheory.exists_not_tendsto_integral_integral_realSpectralMeasure_centredErdosRenyiEnsemble,
+  ProbabilityTheory.not_lindebergCondition_centredErdosRenyiEnsemble,
+  ProbabilityTheory.exists_isWigner_not_lindebergCondition,
+  ProbabilityTheory.lindebergCondition_centredErdosRenyiEnsemble}
+\leanok % sync
+\uses{def:IsWigner, def:erdosRenyi, def:realSpectralMeasure, def:semicircle, def:LindebergCondition} % sync
+Let $\mu_N$ be the centred Erd\H{o}s--R\'enyi ensemble of size $N$
+(Definition~\ref{def:erdosRenyi}) with parameter $p_N$.
+\begin{enumerate}
+\item If $N p_N (1 - p_N) \to \infty$, the Lindeberg condition holds.
+\item For $p_N = 1/(N+2)$ the $\mu_N$ are laws of Wigner matrices, the Lindeberg condition
+  fails, and the semicircle law fails in expectation: there is a bounded continuous $f$ such
+  that $\E \int f \, \dd\mu_{A/\sqrt N}$ does not converge to $\int f \, \dd\rho_{sc}$. The
+  proof takes the tent function.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:hermitianEnsemble, lem:hermitianEnsemble_profile, lem:erdosRenyi_wigner, def:spectralMeasure, lem:realSpectralMeasure_eq, def:empirical, def:IsRandomProbabilityMeasure, lem:spectral_random_probability, lem:lindeberg_sufficient, def:tentFunction} % sync
+(1) The entries are bounded by $(p(1-p))^{-1/2}$, which is negligible against $\sqrt N$. (2) A
+vertex is isolated when its row is constant off the diagonal, equal to the value $b$ of an
+absent edge. On the vectors supported on the isolated vertices with coordinates summing to $0$
+the matrix $A + b \cdot 1$ vanishes, so $-b/\sqrt N$ is an eigenvalue of $A / \sqrt N$ of multiplicity
+at least the number of isolated vertices minus one; this is a rank count. A vertex is isolated
+with probability at least $(1 - p)^N \ge 1/3$, and $0 \le -b/\sqrt N \le 1/N$. So the mean
+spectral integral of the tent function $f$ is at least $3/10$ for $N \ge 100$, while
+$\int f \, \dd\rho_{sc} \le 1/6$ because the density of $\rho_{sc}$ is at most $1/\pi$.
+\end{proof}
+
+So the condition is a hypothesis of the theorem and not a consequence of the others. The
+failure of the law is stated with an explicit test function and does not depend on how the
+Lindeberg condition is defined. It also fails in probability and almost surely, on every
+probability space carrying such matrices.
+
+\section{An outside statement}
+
+\begin{definition}[The definitions of the lean-eval statement]
+\label{def:lean_eval}
+\lean{LeanEval.Analysis.WignerSemicircleProblem.empiricalSpectralMeasureHerm,
+  LeanEval.Analysis.WignerSemicircleProblem.semicircleLaw,
+  LeanEval.Analysis.WignerSemicircleProblem.wignerMatrix}
+\leanok % sync
+The statement \code{wigner\_semicircle} of the lean-eval benchmark \cite{LeanEval} comes with
+its own definitions of the empirical spectral measure of a Hermitian matrix, of the semicircle
+distribution, and of the Wigner matrix built from an array of random variables. They are
+copied unchanged into the library.
+\end{definition}
+
+Theorem~\ref{thm:lean_eval} proves that statement from the library's theorem, after showing
+that the three definitions agree with Definitions \ref{def:realSpectralMeasure},
+\ref{def:semicircle} and \ref{def:hermitianEnsemble}. Two independent formalizations of one
+theorem agreeing is the strongest evidence the library has that its central definitions say
+what they are meant to say.
+
+\paragraph{Acknowledgement.} External review contributed the examples in
+Lemma~\ref{lem:zero_matrix_tests}, the outlier matrix, and the proof ideas for
+Lemmas~\ref{lem:density_tests} and~\ref{lem:gap_tests}.

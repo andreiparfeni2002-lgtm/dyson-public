@@ -1,0 +1,58 @@
+name: Blueprint
+
+# Builds the blueprint as a pdf and as web pages, and keeps both with the run. The repository is
+# private, so nothing is published. That the blueprint agrees with the Lean library is checked
+# in the main build, which has Lean: see scripts/blueprint_sync.py.
+on:
+  push:
+    branches: [main]
+    paths: ['blueprint/**', 'scripts/blueprint_site.py', '.github/workflows/blueprint.yml']
+  pull_request:
+    paths: ['blueprint/**', 'scripts/blueprint_site.py', '.github/workflows/blueprint.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blueprint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the blueprint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install TeX, Graphviz and leanblueprint
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            texlive-xetex texlive-latex-recommended texlive-fonts-recommended fonts-lmodern \
+            fonts-dejavu-core latexmk \
+            graphviz libgraphviz-dev
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet leanblueprint
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+
+      - name: Build the pdf
+        run: leanblueprint pdf
+
+      - name: Build the web version
+        run: leanblueprint web
+
+      - name: Assemble the pages
+        run: python3 scripts/blueprint_site.py site
+
+      - name: Keep the pdf with this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: blueprint-pdf
+          path: site/blueprint.pdf
+
+      - name: Keep the web pages with this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: blueprint-web
+          path: site

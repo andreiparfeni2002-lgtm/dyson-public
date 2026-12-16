@@ -1,0 +1,96 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# The last step pushes the logs to the `ci-log` branch, which needs write access.
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build against mathlib
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Download the prebuilt mathlib cache
+        run: lake exe cache get
+
+      - name: Build
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee build.log
+
+      - name: Report sorries and reject axioms
+        run: |
+          set -o pipefail
+          bash scripts/hygiene.sh 2>&1 | tee hygiene.log
+          echo "== axiom report ==" | tee -a hygiene.log
+          lake env lean scripts/AxiomReport.lean 2>&1 | tee -a hygiene.log
+          echo "== Dyson.Core ==" | tee -a hygiene.log
+          lake env lean scripts/CheckCore.lean 2>&1 | tee -a hygiene.log
+
+      # The axiom report checks that the main theorems exist and are proved, not what they say.
+      # This file states a few of them in full and proves each by the theorem of the library,
+      # so that a hypothesis added to one of them, or a generality lost, fails the build.
+      - name: Use the main theorems at their advertised types
+        run: lake env lean scripts/Consumers.lean
+
+      # The two blueprint scripts are run on small made-up inputs: links in TeX comments,
+      # statements that are not closed, and a site folder whose replacement fails or was
+      # interrupted. Needs Python only.
+      - name: Test the blueprint scripts
+        run: python3 scripts/test_blueprint_scripts.py
+
+      # The blueprint marks statements as proved and draws its arrows from the Lean terms. This
+      # step recomputes both and fails if the committed blueprint differs, if it names a
+      # declaration that does not exist, or if it omits a definition or an unproved statement.
+      - name: Check the blueprint against the library
+        run: |
+          set -o pipefail
+          lake env lean scripts/BlueprintIndex.lean > blueprint/index.jsonl
+          python3 scripts/blueprint_sync.py --check 2>&1 | tee blueprint.log
+
+      # The logs are published to a branch so that they can be read with a plain `git fetch`,
+      # without access to the Actions tab. The branch holds one commit and is overwritten each run.
+      - name: Publish the logs to the ci-log branch
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ci-log"
+          cp build.log "$RUNNER_TEMP/ci-log/build.log" 2>/dev/null \
+            || echo "The build step did not run." > "$RUNNER_TEMP/ci-log/build.log"
+          cp hygiene.log "$RUNNER_TEMP/ci-log/hygiene.log" 2>/dev/null \
+            || echo "The hygiene step did not run." > "$RUNNER_TEMP/ci-log/hygiene.log"
+          cp blueprint.log "$RUNNER_TEMP/ci-log/blueprint.log" 2>/dev/null \
+            || echo "The blueprint check did not run." > "$RUNNER_TEMP/ci-log/blueprint.log"
+          cd "$RUNNER_TEMP/ci-log"
+          {
+            echo "status: $JOB_STATUS"
+            echo "commit: $GITHUB_SHA"
+            echo "ref: $GITHUB_REF"
+            echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } > status.txt
+          git init -q
+          git checkout -q -b ci-log
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "CI log for $GITHUB_SHA"
+          git push -q --force \
+            "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-log

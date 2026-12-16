@@ -1,0 +1,402 @@
+\chapter{Universality}
+\label{chap:universality}
+
+This chapter states the bulk universality theorems of Erd\H{o}s and Yau \cite{EY} for
+generalized Wigner matrices. \textbf{These theorems remain unproved in the library.}
+The chapter defines correlation measures, four notions of universality for pairs of
+sequences of laws, and the correlation measures of the sine process.
+
+\section{Correlation measures}
+
+\begin{definition}[Correlation measure]
+\label{def:correlationMeasure}
+\lean{ProbabilityTheory.correlationMeasure, ProbabilityTheory.correlationFunction}
+\leanok % sync
+For a measure $P$ on configurations $x = (x_i)_{i \in \iota}$ of labelled points of a
+measurable space, with $\iota$ finite, the \emph{$k$-point correlation measure} is
+\[ \rho_k = \sum_{e} \operatorname{law}_P \bigl( x_{e(1)}, \dots, x_{e(k)} \bigr), \]
+the sum being over the injections $e : \{1, \dots, k\} \to \iota$. On a set $B$ it is the mean
+number of $k$-tuples of points with distinct labels that lie in $B$. For points on the real
+line the \emph{correlation function} is its density with respect to Lebesgue measure, when
+there is one.
+\end{definition}
+
+The measure is defined for every law, with no density and no symmetry assumed. Its total mass
+is $N(N-1)\cdots(N-k+1)$ times the mass of $P$.
+
+\begin{lemma}[Correlation measures of an exchangeable law]
+\label{lem:correlation_exchangeable}
+\lean{ProbabilityTheory.correlationMeasure_eq_smul_map,
+  ProbabilityTheory.correlationMeasure_map_of_forall_exists_perm,
+  ProbabilityTheory.correlationMeasure_eq_zero_of_card_lt}
+\leanok % sync
+\uses{def:correlationMeasure} % sync
+If $P$ is invariant under relabelling and $k \le N$, then $\rho_k$ is $N(N-1)\cdots(N-k+1)$
+times the law under $P$ of the points with $k$ distinct labels, whichever labels are chosen.
+(For $k > N$ there are no $k$ distinct labels, and $\rho_k = 0$.) That law is a measure, which
+may have atoms; when it has a density, the density is the correlation function of \cite{EY},
+Definition~4.2, who normalize it to mass $1$. The convention without normalization is that of
+the joint intensities of \cite{AGZ}, Definition~4.2.3 and Lemma~4.2.5~(a). A measurable
+rearrangement of the points, such as sorting, does not change the correlation measures.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+Two injections differ by a permutation of the labels, and the sum over injections is invariant
+under a rearrangement that is a permutation for each configuration.
+\end{proof}
+
+\begin{definition}[Correlation measures of eigenvalues]
+\label{def:eigenvalueCorrelationMeasure}
+\lean{ProbabilityTheory.eigenvalueCorrelationMeasure}
+\leanok % sync
+\uses{def:orderedEigenvalues, def:correlationMeasure} % sync
+For a measure $\mu$ on $N \times N$ matrices over $\R$ or $\C$, the \emph{$k$-point correlation
+measure of the eigenvalues} is the $k$-point correlation measure of the law of the ordered
+eigenvalues (Definition~\ref{def:orderedEigenvalues}) under $\mu$.
+\end{definition}
+
+\begin{lemma}[Ordered eigenvalues are measurable]
+\label{lem:orderedEigenvalues_measurable}
+\lean{Matrix.aemeasurable_orderedEigenvalues}
+\leanok % sync
+\uses{def:orderedEigenvalues} % sync
+For a measure carried by Hermitian matrices, the ordered eigenvalues are an almost everywhere
+measurable function of the matrix.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:realSpectralMeasure, lem:realSpectralMeasure_eq, lem:orderedEigenvalues, def:empirical, lem:spectral_random_probability} % sync
+$\lambda_k(A) \le y$ if and only if $\mu_A(-\infty, y] \ge (k+1)/N$
+(Lemma~\ref{lem:orderedEigenvalues}), and the mass of a half line is a limit of integrals of
+continuous functions against $\mu_A$, which are measurable in $A$
+(Lemma~\ref{lem:spectral_random_probability}).
+\end{proof}
+
+\begin{theorem}[Joint law of the eigenvalues of the GOE and the GUE]
+\label{thm:gaussian_eigenvalues}
+\lean{ProbabilityTheory.gaussianOrthogonalEnsemble_map_orderedEigenvalues,
+  ProbabilityTheory.gaussianUnitaryEnsemble_map_orderedEigenvalues}
+\leanok % sync
+\notproved % sync
+\uses{def:gaussianBetaEnsemble, def:gaussianEnsembles, def:orderedEigenvalues} % sync
+For the GOE ($\beta = 1$) and the GUE ($\beta = 2$) of size $N$, the eigenvalues of
+$A / \sqrt N$ in increasing order have the law of the points of the Gaussian $\beta$-ensemble
+(Definition~\ref{def:gaussianBetaEnsemble}) in increasing order. See \cite{EY}, (4.4).
+Theorem~2.5.2 of \cite{AGZ} gives the density before division by $\sqrt N$.
+\end{theorem}
+
+The statement compares ordered vectors, so that no choice of a labelling of the eigenvalues is
+involved. The usual proof is the change of variables to eigenvalues and eigenvectors.
+
+\begin{corollary}[Correlation measures of the Gaussian ensembles]
+\label{cor:gaussian_correlation}
+\lean{ProbabilityTheory.map_eigenvalueCorrelationMeasure_gaussianOrthogonalEnsemble,
+  ProbabilityTheory.map_eigenvalueCorrelationMeasure_gaussianUnitaryEnsemble}
+\leanok % sync
+\restsonunproved % sync
+\uses{def:gaussianBetaEnsemble, def:gaussianEnsembles, def:correlationMeasure, def:eigenvalueCorrelationMeasure} % sync
+The images of the correlation measures of the eigenvalues of the GOE and of the GUE under the
+division of every coordinate by $\sqrt N$ are the correlation measures of the Gaussian
+$\beta$-ensemble with $\beta = 1$ and $\beta = 2$. (The points are divided by $\sqrt N$, not
+the measures, whose total mass does not change.)
+\end{corollary}
+\begin{proof}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:hermitianEnsemble, lem:hermitianEnsemble_profile, def:stdComplexGaussian, def:orderedEigenvalues, lem:measurable_sort, lem:correlation_exchangeable, lem:orderedEigenvalues_measurable, thm:gaussian_eigenvalues} % sync
+Theorem~\ref{thm:gaussian_eigenvalues} and Lemma~\ref{lem:correlation_exchangeable}: sorting
+does not change correlation measures.
+\end{proof}
+
+\section{Four notions of universality}
+
+Let $\rho_{sc}(E)$ be the density of the standard semicircle distribution at $E$, and
+$\lambda_0 \le \lambda_1 \le \dots$ the eigenvalues of $A/\sqrt N$. The four predicates compare
+a sequence of laws $\mu_N$ with a sequence $\nu_N$, possibly over different fields; test
+functions $O$ are continuous with compact support.
+
+\begin{definition}[Local correlation measure]
+\label{def:localCorrelationMeasure}
+\lean{ProbabilityTheory.localCorrelationMeasure}
+\leanok % sync
+\uses{def:semicircle, def:eigenvalueCorrelationMeasure} % sync
+The \emph{local correlation measure} of $\mu$ at the energy $E$ is the $k$-point correlation
+measure of the points $N \rho_{sc}(E) (\lambda_i - E)$.
+\end{definition}
+
+\begin{definition}[Rescaled gaps]
+\label{def:rescaledGaps}
+\lean{Matrix.rescaledGaps, Matrix.rescaledGapsAtEigenvalue}
+\leanok % sync
+\uses{def:realSpectralMeasure, def:quantile, def:semicircle} % sync
+The \emph{rescaled gaps after the eigenvalue of index $j$} are the $n$ numbers
+$N \rho_{sc}(\gamma_j) (\lambda_j - \lambda_{j+i+1})$, $i < n$, with $\gamma_j$ the classical
+location of $\lambda_j$, as in \cite{EY}, (18.6). In this chapter indices start at $0$, as in
+Lean: $\gamma_j = Q_{\rho_{sc}}((j+1)/N)$. Chapter~\ref{chap:local} states rigidity with indices
+from $1$. The variant \emph{at the eigenvalue} uses
+$\rho_{sc}(\lambda_j)$ in place of $\rho_{sc}(\gamma_j)$, as explained just after
+\cite{EY}, (18.3).
+\end{definition}
+
+\begin{definition}[Energy universality]
+\label{def:energy_universality}
+\lean{ProbabilityTheory.HasFixedEnergyUniversality, ProbabilityTheory.HasAveragedEnergyUniversality}
+\leanok % sync
+\uses{def:localCorrelationMeasure} % sync
+\emph{Fixed energy universality} at $E$: for every $k$ and $O$, the integrals of $O$ against the
+local correlation measures of $\mu_N$ and of $\nu_N$ at $E$ have a difference that tends to $0$
+(\cite{EY}, (5.1), (18.4)). \emph{Averaged energy universality} at $E$ on the scale
+$b = N^{-1+\xi}$: the same after averaging the difference over energies $x \in [E - b, E + b]$,
+the points being rescaled by the density at the running energy $x$ (\cite{EY}, (18.2); their
+(5.2) is a different formula, with the density frozen at $E$).
+\end{definition}
+
+\begin{definition}[Gap universality]
+\label{def:gap_universality}
+\lean{ProbabilityTheory.HasFixedGapUniversality, ProbabilityTheory.HasAveragedGapUniversality,
+  ProbabilityTheory.HasAveragedGapUniversalityAtEigenvalue}
+\leanok % sync
+\uses{def:rescaledGaps} % sync
+\emph{Fixed gap universality}: for every $n$, $O$ and $\alpha > 0$,
+$\E^{\mu_N} O(\text{gaps after } \lambda_j) - \E^{\nu_N} O(\text{gaps after } \lambda_m) \to 0$
+uniformly in $j, m \in [\alpha N, (1 - \alpha) N]$ (\cite{EY}, (18.6); their (5.3) has the
+density at the eigenvalue). \emph{Averaged gap universality} on the scale $N^{-1+\xi}$: the same
+with $m = j$, averaged over the $j$ within $N^\xi$ of $j_0$, uniformly in
+$j_0 \in [\alpha N, (1-\alpha) N]$ (the same label on both sides as in \cite{EY}, (18.3), with
+the rescaling of (18.6); their (5.4) compares with a fixed label of the reference). The third predicate is averaged gap universality with the gaps
+rescaled at the eigenvalue, for one test function and one margin $\alpha$.
+\end{definition}
+
+\begin{lemma}[Comparing a sequence with itself]
+\label{lem:universality_refl}
+\lean{ProbabilityTheory.HasFixedEnergyUniversality.refl,
+  ProbabilityTheory.HasFixedEnergyUniversality.symm,
+  ProbabilityTheory.HasFixedEnergyUniversality.trans,
+  ProbabilityTheory.HasAveragedEnergyUniversality.refl,
+  ProbabilityTheory.HasAveragedEnergyUniversality.symm,
+  ProbabilityTheory.HasAveragedGapUniversality.refl,
+  ProbabilityTheory.HasAveragedGapUniversalityAtEigenvalue.refl}
+\leanok % sync
+\uses{def:energy_universality, def:gap_universality} % sync
+Fixed energy universality at $E$ is reflexive, symmetric and transitive. Averaged energy
+universality at $E$ on a given scale is reflexive and symmetric. Averaged gap universality is
+reflexive, with either rescaling of the gaps.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:localCorrelationMeasure, def:rescaledGaps} % sync
+These predicates compare the two sequences at the same energy or at the same label, so
+comparing a sequence with itself gives a difference that is identically $0$. Symmetry is a
+change of sign, and transitivity for a fixed energy is the addition of two limits.
+\end{proof}
+
+So these predicates say nothing of either sequence alone, and in particular not that it has a
+limit. Transitivity of averaged energy universality would need the integrability over the
+window of each of the two differences; it is not stated.
+
+Fixed gap universality is different. It compares the gaps after two labels $j$ and $m$ that may
+differ, so that comparing a sequence with itself is a condition: the law of the gaps must be
+asymptotically the same throughout the bulk. It fails for the deterministic matrices with half
+of the eigenvalues of $A/\sqrt N$ equal to $0$ and half equal to $1$, where the gap after a
+label inside the first half is $0$ and the gap after its last label is of order $N$
+(Lemma~\ref{lem:fixed_gap_test}).
+
+\begin{lemma}[From fixed gaps to averaged gaps]
+\label{lem:fixed_to_averaged_gap}
+\lean{ProbabilityTheory.HasFixedGapUniversality.hasAveragedGapUniversality}
+\leanok % sync
+\uses{def:gap_universality} % sync
+Fixed gap universality implies averaged gap universality on every scale $N^{-1+\xi}$ with
+$0 \le \xi < 1$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:rescaledGaps} % sync
+Let $\alpha > 0$. For large $N$, $N^\xi \le \alpha N / 2$, so the labels within $N^\xi$ of a
+label $j_0 \in [\alpha N, (1-\alpha) N]$ are in $[\alpha N / 2, (1 - \alpha/2) N]$. Each term of
+the average is then at most $\varepsilon / 2$ in absolute value, by fixed gap universality with
+$m = j$ and the margin $\alpha / 2$. There are at most $2 N^\xi + 1$ terms, and
+$N^\xi \ge 1$.
+\end{proof}
+
+\begin{theorem}[Changing the density in the averaged gaps]
+\label{thm:gap_transfer}
+\lean{ProbabilityTheory.HasBulkEigenvalueConvergence.hasAveragedGapUniversality_iff_atEigenvalue,
+  ProbabilityTheory.hasAveragedGapUniversality_iff_atEigenvalue}
+\leanok % sync
+\uses{def:rigidity, def:bulk_eigenvalue_convergence, def:gap_universality} % sync
+Suppose both sequences of complex matrix laws satisfy
+Definition~\ref{def:bulk_eigenvalue_convergence}, as they do under rigidity.
+For fixed $0\le\xi<1$, averaged gap universality at classical locations is equivalent
+to the comparison at the eigenvalues for every order, continuous compactly supported
+test function and positive bulk margin, at that same exponent.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{lem:rigidity_bulk_convergence, def:realSpectralMeasure, def:orderedEigenvalues, def:quantile, def:semicircle, lem:semicircle_quantiles_bulk, lem:orderedEigenvalues_measurable, def:rescaledGaps} % sync
+By Lemma~\ref{lem:semicircle_quantiles_bulk}, the density at a bulk classical location
+is bounded below by a positive constant. The ratio of the density at the eigenvalue
+to this density therefore tends to one in probability uniformly in the label.
+For a test $O$, $\sup_x |O(rx)-O(x)|$ tends to zero as $r\to1$ by uniform continuity:
+for $1/2<r<2$ both terms vanish outside a fixed ball. The exceptional event costs at
+most twice the supremum norm of $O$ times its probability. Thus the difference of
+expectations tends to zero uniformly for each sequence. Apply the window estimate
+of Lemma~\ref{lem:fixed_to_averaged_gap} and the triangle inequality in both directions.
+\end{proof}
+
+The tests of Chapter~\ref{chap:tests} show that the energy predicates are not satisfied by
+every pair of sequences of probability laws (Lemmas \ref{lem:universality_tests} and
+\ref{lem:averaged_energy_tests}) and that fixed gap universality is not reflexive
+(Lemma~\ref{lem:fixed_gap_test}). Lemma~\ref{lem:gap_tests} gives a pair of different
+sequences that fixed gap universality accepts and a pair that averaged gap universality
+rejects.
+
+\begin{definition}[Hypotheses of the universality theorems]
+\label{def:HasNondegenerateCovariance}
+\lean{ProbabilityTheory.HasNondegenerateCovariance, ProbabilityTheory.HasMomentBound}
+\leanok % sync
+A measure on complex matrices has \emph{nondegenerate covariance} with constant $c$ if
+$\operatorname{Var}(\re (w A_{ij})) \ge c$ for every entry off the diagonal and every complex
+$w$ of modulus $1$. For a probability measure whose entries have finite second moments this
+says that the covariance matrix of the real and imaginary parts of each entry off the diagonal
+is at least $c$ times the identity. A measure has the \emph{moment bound} $(q, K)$ if $\E |A_{ij}|^q \le K$ for all
+entries, the moment being computed in $[0, \infty]$.
+\end{definition}
+
+The first is the condition that \cite{EY}, Definition~2.1, puts on complex Hermitian
+generalized Wigner matrices and that Definition~\ref{def:IsGeneralizedWigner} leaves out. The
+book writes ``for each $i, j$''. The diagonal is left out here: a diagonal entry of a Hermitian
+matrix is real, so the variance in the direction $w = i$ is $0$, and with $i = j$ the condition
+would hold for no Hermitian law, the GUE included. For a measure that is not a probability
+measure the variance of the definition is centred at the integral without division by the mass,
+and the reading as a covariance is lost: the sum of the Dirac masses at two matrices with
+entries $1 + i$ and $1 - i$ off the diagonal satisfies the condition with $c = 2$, while for
+the normalized law the real part of those entries is constant. The theorems below are for
+probability measures.
+Without it a real symmetric matrix would satisfy the hypotheses of the complex theorems, whose
+conclusion (GUE statistics) is false for it.
+
+\section{The theorems of Erd\H{o}s and Yau}
+
+In the four theorems, $\mu_N$ are laws of generalized Wigner matrices of size $N$ with constants
+$0 < c \le C$ independent of $N$. In the real symmetric case the reference $\nu_N$ is the GOE.
+In the complex Hermitian case the $\mu_N$ have moreover nondegenerate covariance with a constant
+$c' > 0$ independent of $N$, and $\nu_N$ is the GUE. Each theorem is two Lean statements, one
+for each case.
+
+\begin{theorem}[Averaged energy universality]
+\label{thm:ey_18_1}
+\lean{ProbabilityTheory.hasAveragedEnergyUniversality_of_isGeneralizedWigner_real,
+  ProbabilityTheory.hasAveragedEnergyUniversality_of_isGeneralizedWigner_complex}
+\leanok % sync
+\notproved % sync
+\uses{def:IsGeneralizedWigner, def:gaussianEnsembles, def:energy_universality, def:HasNondegenerateCovariance} % sync
+If the entries have moments of order $4 + \varepsilon$ bounded independently of $N$, averaged
+energy universality holds at every $|E| < 2$ on every scale $N^{-1+\xi}$, $0 < \xi < 1$. This is
+\cite{EY}, Theorem~18.1.
+\end{theorem}
+
+\begin{theorem}[Averaged gap universality]
+\label{thm:ey_18_2}
+\lean{ProbabilityTheory.exists_hasAveragedGapUniversalityAtEigenvalue_of_isGeneralizedWigner_real,
+  ProbabilityTheory.exists_hasAveragedGapUniversalityAtEigenvalue_of_isGeneralizedWigner_complex}
+\leanok % sync
+\notproved % sync
+\uses{def:IsGeneralizedWigner, def:gaussianEnsembles, def:gap_universality, def:HasNondegenerateCovariance} % sync
+Under the same moment condition, for every test function $O$ and every $\alpha > 0$ there is
+$\xi_0 > 0$ such that averaged gap universality, with the gaps rescaled at the eigenvalue, holds
+for $O$, $\alpha$ and every $0 < \xi < \xi_0$. This makes the small-exponent condition in
+\cite{EY}, Corollary~18.2, explicit.
+\end{theorem}
+
+\begin{theorem}[Averaged gap universality, at the classical location]
+\label{thm:ey_18_2_variant}
+\lean{ProbabilityTheory.hasAveragedGapUniversality_of_isGeneralizedWigner_real,
+  ProbabilityTheory.hasAveragedGapUniversality_of_isGeneralizedWigner_complex}
+\leanok % sync
+\notproved % sync
+\uses{def:IsGeneralizedWigner, def:gaussianEnsembles, def:gap_universality, def:HasNondegenerateCovariance} % sync
+Under the same moment condition, averaged gap universality holds for every $0 < \xi < 1$, with
+the gaps rescaled at the classical location.
+\end{theorem}
+
+This variant differs from the corollary as printed in the rescaling and in the range of $\xi$.
+Theorem~\ref{thm:gap_transfer} handles the rescaling at a common exponent under bulk
+convergence. Applying it here would still require proving that convergence under the
+$4+\varepsilon$ moment assumption and extending the range of exponents.
+
+\begin{theorem}[Fixed energy universality]
+\label{thm:ey_18_3}
+\lean{ProbabilityTheory.hasFixedEnergyUniversality_of_isGeneralizedWigner_real,
+  ProbabilityTheory.hasFixedEnergyUniversality_of_isGeneralizedWigner_complex}
+\leanok % sync
+\notproved % sync
+\uses{def:IsGeneralizedWigner, def:gaussianEnsembles, def:energy_universality, def:HasNondegenerateCovariance} % sync
+Under the same moment condition, fixed energy universality holds at every $|E| < 2$. This is
+\cite{EY}, Theorem~18.3.
+\end{theorem}
+
+\begin{theorem}[Fixed gap universality]
+\label{thm:ey_18_4}
+\lean{ProbabilityTheory.hasFixedGapUniversality_of_isGeneralizedWigner_real,
+  ProbabilityTheory.hasFixedGapUniversality_of_isGeneralizedWigner_complex}
+\leanok % sync
+\notproved % sync
+\uses{def:IsGeneralizedWigner, def:gaussianEnsembles, def:moment_conditions, def:gap_universality, def:HasNondegenerateCovariance} % sync
+If the entries have subexponential tails with a constant $\vartheta > 0$ independent of $N$,
+fixed gap universality holds. This is \cite{EY}, Theorem~18.4.
+\end{theorem}
+
+\section{The sine process}
+
+\begin{definition}[Sine kernel and sine process]
+\label{def:sine}
+\lean{ProbabilityTheory.sineKernel, ProbabilityTheory.sineCorrelationMeasure}
+\leanok % sync
+The \emph{sine kernel} is $S(x) = \sin(\pi x)/(\pi x)$, with $S(0) = 1$. The \emph{$k$-point
+correlation measure of the sine process} is the measure on $\R^k$ with density
+$\det \bigl( S(x_i - x_j) \bigr)_{i,j \le k}$. The points have density $1$.
+\end{definition}
+
+\begin{lemma}[The sine kernel is positive semidefinite]
+\label{lem:sine_psd}
+\lean{ProbabilityTheory.posSemidef_sineKernel, ProbabilityTheory.det_sineKernel_nonneg}
+\leanok % sync
+\uses{def:sine} % sync
+For all real $x_1, \dots, x_k$ the matrix $S(x_i - x_j)$ is positive semidefinite, and its
+determinant is nonnegative.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+$S$ is the Fourier transform of the indicator of $[-1/2, 1/2]$, so the matrix is the Gram
+matrix of the functions $t \mapsto e^{2 \pi i t x_j}$ in $L^2[-1/2, 1/2]$.
+\end{proof}
+
+So the density in Definition~\ref{def:sine} is the determinant itself, and the truncation to
+nonnegative values in the Lean definition changes nothing.
+
+\begin{theorem}[Sine statistics for the GUE]
+\label{thm:gue_sine}
+\lean{ProbabilityTheory.tendsto_integral_localCorrelationMeasure_gaussianUnitaryEnsemble}
+\leanok % sync
+\notproved % sync
+\uses{def:gaussianEnsembles, def:localCorrelationMeasure, def:sine} % sync
+For $|E| < 2$, every $k$ and every test function $O$, the integral of $O$ against the local
+correlation measure of the GUE at $E$ converges to its integral against the $k$-point
+correlation measure of the sine process. This is \cite{EY}, (4.38).
+\end{theorem}
+
+\begin{corollary}[Sine statistics for complex generalized Wigner matrices]
+\label{cor:wdm}
+\lean{ProbabilityTheory.tendsto_integral_localCorrelationMeasure_of_isGeneralizedWigner}
+\leanok % sync
+\restsonunproved % sync
+\uses{def:IsGeneralizedWigner, def:localCorrelationMeasure, def:HasNondegenerateCovariance, def:sine} % sync
+Under the hypotheses of Theorem~\ref{thm:ey_18_3} in the complex Hermitian case, the local
+correlation measures at every $|E| < 2$ converge to those of the sine process.
+\end{corollary}
+\begin{proof}
+\leanok % sync
+\uses{def:gaussianEnsembles, thm:ey_18_3, thm:gue_sine} % sync
+Theorem~\ref{thm:ey_18_3} and Theorem~\ref{thm:gue_sine}. The Lean proof is this deduction; both
+inputs are unproved.
+\end{proof}

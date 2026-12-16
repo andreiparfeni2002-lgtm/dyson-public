@@ -1,0 +1,369 @@
+\chapter{Local laws}
+\label{chap:local}
+
+The local semicircle law controls the resolvent of a Wigner matrix down to scales just above
+the spacing $1/N$ of the eigenvalues. \textbf{It is stated in the library and not proved.} What
+is proved in this chapter is the language (stochastic domination and its algebra), the
+consequence for eigenvectors (delocalization, given the local law), and some links between the
+statements. In this chapter matrices are complex, $A$ has entries of variance of order $1$, and
+$G(z)$ is the resolvent of $A/\sqrt N$.
+
+\section{Stochastic domination}
+
+\begin{definition}[Stochastic domination]
+\label{def:StochasticallyDominated}
+\lean{ProbabilityTheory.StochasticallyDominated}
+\leanok % sync
+Let $P_N$ be measures and $X_N(u)$, $Y_N(u)$ real random variables indexed by $N$ and by a
+parameter $u \in U_N$. Then $X \prec Y$ if for all $\varepsilon > 0$ and $D > 0$, for all large
+$N$ and all $u \in U_N$,
+\[ P_N \bigl( X_N(u) > N^{\varepsilon} Y_N(u) \bigr) \le N^{-D}. \]
+The threshold in $N$ is uniform in $u$, as in \cite{EY}, Definition~6.4.
+\end{definition}
+
+The definition is one-sided and meant for nonnegative $X$ and $Y$. It bounds the mass of a set,
+and is a statement ``with high probability'' only when the $P_N$ are probability measures; the
+predicates below ask for that separately.
+
+\begin{lemma}[Algebra of stochastic domination]
+\label{lem:prec_algebra}
+\lean{ProbabilityTheory.StochasticallyDominated.trans, ProbabilityTheory.StochasticallyDominated.add,
+  ProbabilityTheory.StochasticallyDominated.mul,
+  ProbabilityTheory.StochasticallyDominated.measure_exists_lt_le}
+\leanok % sync
+\uses{def:StochasticallyDominated} % sync
+Stochastic domination is transitive, compatible with sums, and compatible with products when
+the dominated families are nonnegative. If the parameter sets are finite of cardinality
+polynomial in $N$, the bound holds for all $u$ simultaneously, with high probability.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+Each is a union bound: the event that $X$ exceeds $N^\varepsilon Y$ is contained in the union of
+two events of the same kind at exponent $\varepsilon/2$. For the last, sum the bound $N^{-D}$
+over $u$.
+\end{proof}
+
+\section{The statements of the local law}
+
+\begin{definition}[Moment conditions]
+\label{def:moment_conditions}
+\lean{ProbabilityTheory.HasMomentBounds, ProbabilityTheory.HasSubexponentialTails,
+  ProbabilityTheory.IsSubexponentialWigner}
+\leanok % sync
+\uses{def:IsWigner} % sync
+A measure $\mu$ on matrices \emph{has moment bounds} $M = (M_p)_{p \in \N}$ if every entry has
+finite moments of every order and $\E |A_{ij}|^p \le M_p$. It \emph{has subexponential tails}
+with constant $c$ if $\mu(|A_{ij}| > x) \le c^{-1} e^{-x^c}$ for all entries and all $x > 0$
+(\cite{Bou}, (2.1)). It is the law of a \emph{Wigner matrix with subexponential tails} with
+constants $C_0$, $c$ if it is the law of a Wigner matrix, the diagonal entries have variance
+$C_0$, and it has subexponential tails with constant $c$.
+\end{definition}
+
+For complex Wigner matrices \cite{Bou}, Definition~2.1, also requires independent real
+and imaginary parts of equal variance off the diagonal. We follow \cite{BGK}, Definition~2.2.
+
+\begin{lemma}[Subexponential tails give moment bounds]
+\label{lem:subexp_moments}
+\lean{ProbabilityTheory.HasSubexponentialTails.hasMomentBounds}
+\leanok % sync
+\uses{def:moment_conditions} % sync
+A probability measure with subexponential tails with constant $c > 0$ has moment bounds that
+depend only on $c$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+For $p = 0$ the moment is $1$. For $p \ge 1$ integrate the tail:
+$\E |a|^p = \int_0^\infty p x^{p-1} \, \Prob(|a| > x) \, \dd x$, and the integral of
+$x^{p-1} e^{-x^c}$ is a value of the Gamma function.
+\end{proof}
+
+\begin{definition}[Spectral domain and control parameter]
+\label{def:spectralDomain}
+\lean{ProbabilityTheory.spectralDomain, ProbabilityTheory.greenFunctionError,
+  ProbabilityTheory.localLawControl}
+\leanok % sync
+\uses{def:greenFunction, def:semicircle} % sync
+For $\tau \in (0, 1)$ the \emph{spectral domain} is
+\[ \mathbf{S}_N(\tau) = \{ z = E + i \eta : |E| \le \tau^{-1}, \;
+   N^{-1+\tau} \le \eta \le \tau^{-1} \}. \]
+The \emph{error} of the resolvent at $z$ is $|G_{ij}(z) - \delta_{ij} m_{sc}(z)|$, and the
+\emph{control parameter} is
+\[ \Psi_N(z) = \sqrt{ \frac{\im m_{sc}(z)}{N \eta} } + \frac{1}{N \eta}. \]
+\end{definition}
+
+\begin{definition}[Local semicircle laws]
+\label{def:local_laws}
+\lean{ProbabilityTheory.HasEntrywiseLocalLaw, ProbabilityTheory.HasAveragedLocalLaw}
+\leanok % sync
+\uses{def:StochasticallyDominated, def:spectralDomain, def:greenFunction, def:semicircle} % sync
+A sequence $\mu_N$ of measures on $N \times N$ complex matrices satisfies the \emph{entrywise
+local law} with parameter $\tau$ if the $\mu_N$ are probability measures and
+\[ |G_{ij}(z) - \delta_{ij} m_{sc}(z)| \prec \Psi_N(z) \]
+uniformly in $i$, $j$ and $z \in \mathbf{S}_N(\tau)$. It satisfies the \emph{averaged local law}
+if they are probability measures and
+\[ \bigl| N^{-1} \tr G(z) - m_{sc}(z) \bigr| \prec \frac{1}{N \eta} \]
+uniformly in $z \in \mathbf{S}_N(\tau)$.
+\end{definition}
+
+Both are written with the resolvent of the matrix, not with its spectral measure, which for a
+matrix that is not Hermitian would not see the eigenvalues.
+
+\begin{lemma}[The parameter $\tau$]
+\label{lem:local_law_tau}
+\lean{ProbabilityTheory.spectralDomain_eq_empty, ProbabilityTheory.hasEntrywiseLocalLaw_of_one_lt,
+  ProbabilityTheory.hasAveragedLocalLaw_of_one_lt}
+\leanok % sync
+\uses{def:spectralDomain, def:local_laws} % sync
+For $\tau > 1$ and $N \ge 1$ the spectral domain $\mathbf{S}_N(\tau)$ is empty, and every
+sequence of probability measures satisfies both local laws with parameter $\tau$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:StochasticallyDominated, def:greenFunction, def:semicircle} % sync
+The lower bound $N^{-1+\tau} \ge 1$ on $\eta$ exceeds the upper bound $\tau^{-1} < 1$. A
+statement about all the points of an empty set holds.
+\end{proof}
+
+So the parameter is meant to be in $(0, 1)$, and the definitions do not ask for it. For
+$0 < \tau \le 1$ the predicates have content: the zero matrix satisfies neither
+(Lemma~\ref{lem:local_law_tests}).
+
+\begin{theorem}[Local semicircle law for generalized Wigner matrices]
+\label{thm:local_law_generalized}
+\lean{ProbabilityTheory.localSemicircleLaw_entrywise, ProbabilityTheory.localSemicircleLaw_averaged}
+\leanok % sync
+\notproved % sync
+\uses{def:IsGeneralizedWigner, def:moment_conditions, def:local_laws} % sync
+For complex generalized Wigner matrices with fixed $0<c\le C$ and uniform moment bounds $M$,
+both local laws hold for every $\tau>0$ (\cite{BGK}, Theorem~2.6 and Section~12.2).
+In \cite{EY}, Theorem~6.7, $|E|,\eta\le 10$ with lower cutoff (6.29) for $\eta$.
+\end{theorem}
+
+\begin{theorem}[Local semicircle law for Wigner matrices]
+\label{thm:local_law_wigner}
+\lean{ProbabilityTheory.hasEntrywiseLocalLaw_of_isWigner, ProbabilityTheory.hasAveragedLocalLaw_of_isWigner}
+\leanok % sync
+\notproved % sync
+\uses{def:IsWigner, def:moment_conditions, def:local_laws} % sync
+For complex Wigner matrices (Definition~\ref{def:IsWigner}) with uniform moment bounds $M$,
+both local laws hold for every $\tau>0$ (\cite{BGK}, Theorem~2.6). The diagonal variances may
+differ or vanish.
+\end{theorem}
+
+\begin{corollary}[Wigner matrices with subexponential tails]
+\label{cor:local_law_subexp}
+\lean{ProbabilityTheory.hasEntrywiseLocalLaw_of_isSubexponentialWigner,
+  ProbabilityTheory.hasAveragedLocalLaw_of_isSubexponentialWigner}
+\leanok % sync
+\restsonunproved % sync
+\uses{def:moment_conditions, def:local_laws} % sync
+For Wigner matrices with subexponential tails and fixed $C_0$ and $c>0$, both local laws hold
+for every $\tau>0$. In \cite{Bou}, Lemma~5.7 requires $N\eta\,\im m_{sc}(z)\ge N^\varepsilon$
+and Lemma~5.8 treats the average away from the spectrum.
+\end{corollary}
+\begin{proof}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:IsWigner, lem:subexp_moments, thm:local_law_wigner} % sync
+Apply Lemma~\ref{lem:subexp_moments} and Theorem~\ref{thm:local_law_wigner} for the full rectangle.
+\end{proof}
+
+\section{Delocalization}
+
+\begin{definition}[Delocalization and spectral bound]
+\label{def:delocalization}
+\lean{ProbabilityTheory.localizedSet, ProbabilityTheory.IsDelocalizedOn,
+  ProbabilityTheory.HasSpectralBound}
+\leanok % sync
+For a set $s$ of real numbers, the eigenvectors with eigenvalue in $s$ are \emph{delocalized}
+if the $\mu_N$ are probability measures carried by Hermitian matrices and, for all
+$\varepsilon, D > 0$, for large $N$, with probability at least $1 - N^{-D}$ every unit
+eigenvector $u$ of $A/\sqrt N$ with eigenvalue in $s$ satisfies $|u_j|^2 \le N^{-1+\varepsilon}$
+for all $j$. The \emph{spectral bound} $K$ holds if the $\mu_N$ are probability measures and,
+for all $D > 0$, for large $N$, with probability at least $1 - N^{-D}$ the matrix $A/\sqrt N$
+has no complex eigenvalue of absolute value larger than $K$.
+\end{definition}
+
+\begin{theorem}[The entrywise local law implies delocalization]
+\label{thm:delocalization}
+\lean{ProbabilityTheory.isDelocalizedOn_Icc_of_hasEntrywiseLocalLaw,
+  ProbabilityTheory.normSq_eigenvector_apply_le_of_greenFunctionError_le}
+\leanok % sync
+\uses{def:spectralDomain, def:local_laws, def:delocalization} % sync
+For Hermitian matrices satisfying the entrywise local law for every $\tau>0$, eigenvectors with
+eigenvalues in $[-K,K]$ are delocalized for every fixed $K$. Compare the proofs of
+\cite{Bou}, Lemma~6.2, and \cite{BGK}, Theorem~2.10.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{def:StochasticallyDominated, lem:prec_algebra, def:greenFunction, lem:ward, lem:eigenvector_resolvent, lem:stieltjes_im, def:semicircle} % sync
+By Lemma~\ref{lem:eigenvector_resolvent} at $z = x + i \eta$,
+$|u_j|^2 \le \eta \, \im G_{jj}(z)$ for a unit eigenvector with eigenvalue $x$. Take
+$\eta = N^{-1+\tau}$ with $\tau \le \varepsilon/2$. The local law controls $G_{jj}$ at the
+points of a grid of mesh $\eta$ in $[-K, K] + i\eta$, of cardinality polynomial in $N$, all at
+once (Lemma~\ref{lem:prec_algebra}); at a grid point within $\eta$ of $x$ the same bound holds
+up to a constant, and $\im m_{sc} \le 1$, $\Psi_N \le 2$ there. The deterministic part is the
+second Lean statement.
+\end{proof}
+
+The proof in the source is five lines; in Lean the grid and the union bound are explicit.
+
+\begin{theorem}[Spectral bound]
+\label{thm:spectral_bound}
+\lean{ProbabilityTheory.hasSpectralBound_of_isSubexponentialWigner}
+\leanok % sync
+\notproved % sync
+\uses{def:moment_conditions, def:delocalization} % sync
+For Wigner matrices with subexponential tails and fixed $C_0,c>0$, the spectral bound
+$2+\varepsilon$ holds for every $\varepsilon>0$. See \cite{BGK}, Proposition~9.1, and
+\cite{Bou}, Lemma~6.1.
+\end{theorem}
+
+\begin{corollary}[Delocalization for Wigner matrices with subexponential tails]
+\label{cor:delocalization_subexp}
+\lean{ProbabilityTheory.isDelocalizedOn_univ_of_isSubexponentialWigner,
+  ProbabilityTheory.IsDelocalizedOn.of_hasSpectralBound}
+\leanok % sync
+\restsonunproved % sync
+\uses{def:moment_conditions, def:delocalization} % sync
+For such matrices all the eigenvectors are delocalized.
+\end{corollary}
+\begin{proof}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:IsWigner, cor:local_law_subexp, thm:delocalization, thm:spectral_bound} % sync
+Corollary~\ref{cor:local_law_subexp}, Theorem~\ref{thm:delocalization} and
+Theorem~\ref{thm:spectral_bound}: with a spectral bound $K$, delocalization on $[-K, K]$ is
+delocalization of all eigenvectors. The Lean proof is this deduction; two of its three inputs
+are unproved.
+\end{proof}
+
+\section{Density and rigidity}
+
+\begin{definition}[Density on the optimal scale, outliers, rigidity]
+\label{def:rigidity}
+\lean{ProbabilityTheory.HasOptimalDensity, ProbabilityTheory.HasNoOutliers,
+  ProbabilityTheory.HasRigidity}
+\leanok % sync
+\uses{def:StochasticallyDominated, def:realSpectralMeasure, def:quantile, def:semicircle} % sync
+Let $\mu_N$ be probability measures on $N \times N$ complex matrices.
+\begin{itemize}
+\item \emph{Density on the optimal scale}: the $\mu_N$ are carried by Hermitian matrices and,
+  for all $\varepsilon, D > 0$, for large $N$, with probability at least $1 - N^{-D}$,
+  $|\rho_{sc}(I) - \mu_{A/\sqrt N}(I)| \le N^{-1+\varepsilon}$ for every interval $I$.
+\item \emph{No outliers}: for all $\varepsilon, D > 0$, for large $N$, with probability at least
+  $1 - N^{-D}$, $A/\sqrt N$ has no complex eigenvalue of absolute value larger than
+  $2 + N^{-2/3+\varepsilon}$.
+\item \emph{Rigidity}: the $\mu_N$ are carried by Hermitian matrices and, with $\lambda_j$ the
+  $j$-th smallest eigenvalue of $A/\sqrt N$ and $\gamma_j = Q_{\rho_{sc}}(j/N)$ its classical
+  location (Definition~\ref{def:quantile}),
+  \[ |\lambda_j - \gamma_j| \prec N^{-2/3} \bigl( \min(j, N + 1 - j) \bigr)^{-1/3} \]
+  uniformly in $1 \le j \le N$.
+\end{itemize}
+\end{definition}
+
+The proof of \cite{BGK}, Theorem~2.8, ends with a simultaneous bound for all intervals.
+In \cite{Bou}, Theorem~7.3, the bound is per interval with uniform constants.
+We use $j/N$ as in \cite{EY}, (11.31). Both \cite{Bou}, Definition~8.1, and \cite{BGK}, (2.18),
+use midpoints, the latter in reverse order.
+
+\begin{lemma}[From deterministic half lines to simultaneous density]
+\label{lem:density_grid}
+\lean{ProbabilityTheory.hasOptimalDensity_of_forall_Iic}
+\leanok % sync
+\uses{def:rigidity, def:realSpectralMeasure, def:semicircle} % sync
+For Hermitian probability laws it suffices to have the optimal density estimate for
+each fixed half line $(-\infty,x]$, with the threshold in $N$ uniform in $x$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:StochasticallyDominated, lem:prec_algebra, lem:realSpectralMeasure_eq, def:empirical, def:quantile, lem:kolmogorov_intervals, lem:quantile_grid} % sync
+Test the semicircle quantiles of Lemma~\ref{lem:quantile_grid} with exponents
+$\varepsilon/2,D+1$. The union bound costs at most $N$ tests. Outside the exceptional
+event the discrepancy on every interval is bounded by
+$2(N^{-1+\varepsilon/2}+1/N)\le N^{-1+\varepsilon}$ for large $N$.
+\end{proof}
+
+\begin{definition}[Convergence to bulk classical locations]
+\label{def:bulk_eigenvalue_convergence}
+\lean{ProbabilityTheory.HasBulkEigenvalueConvergence}
+\leanok % sync
+\uses{def:orderedEigenvalues, def:quantile, def:semicircle} % sync
+For probability laws carried by Hermitian matrices, the normalized ordered eigenvalues
+converge in probability to their classical locations uniformly over deterministic bulk
+labels. With zero-based indices, for every $\alpha,\eta,\delta>0$, for all sufficiently
+large $N$ and every $\alpha N\le j\le (1-\alpha)N$,
+\[
+  \mathbb{P}\bigl(|\lambda_j-Q_{\rho_{sc}}((j+1)/N)|>\eta\bigr)\le\delta.
+\]
+Here $\lambda_j$ is the eigenvalue of $A/\sqrt N$. The exceptional set may depend on $j$.
+\end{definition}
+
+\begin{lemma}[Rigidity implies bulk convergence]
+\label{lem:rigidity_bulk_convergence}
+\lean{ProbabilityTheory.HasRigidity.hasBulkEigenvalueConvergence}
+\leanok % sync
+\uses{def:rigidity, def:bulk_eigenvalue_convergence} % sync
+Rigidity implies convergence to bulk classical locations.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:StochasticallyDominated, def:spectralMeasure, def:realSpectralMeasure, lem:realSpectralMeasure_eq, def:orderedEigenvalues, lem:orderedEigenvalues, def:empirical, lem:empirical_map, def:quantile, lem:quantile_empirical, def:semicircle} % sync
+Discard the factor involving the label, which is at most one. Taking both exponents
+in stochastic domination to be $1/3$ gives error and failure probability at most $N^{-1/3}$.
+\end{proof}
+
+\begin{theorem}[From the averaged local law to the density]
+\label{thm:density_from_local_law}
+\lean{ProbabilityTheory.hasOptimalDensity_of_hasAveragedLocalLaw}
+\leanok % sync
+\notproved % sync
+\uses{def:local_laws, def:delocalization, def:rigidity} % sync
+For Hermitian matrices the averaged local law for every $\tau>0$ and a spectral bound imply
+optimal density. Compare \cite{Bou}, Theorem~7.3, and \cite{EY}, Lemma~11.3 and Corollary~11.4.
+\end{theorem}
+
+\begin{theorem}[From the density to rigidity]
+\label{thm:rigidity_from_density}
+\lean{ProbabilityTheory.HasRigidity.of_hasOptimalDensity}
+\leanok % sync
+\notproved % sync
+\uses{def:rigidity} % sync
+Density on the optimal scale and the absence of outliers imply rigidity. Compare the proof
+for Wigner matrices in \cite{Bou}, Section~8.3.
+\end{theorem}
+
+\begin{theorem}[No outliers]
+\label{thm:no_outliers}
+\lean{ProbabilityTheory.hasNoOutliers_of_isSubexponentialWigner}
+\leanok % sync
+\notproved % sync
+\uses{def:moment_conditions, def:rigidity} % sync
+Wigner matrices with subexponential tails and fixed $C_0,c>0$ have no outliers
+(\cite{BGK}, Proposition~9.1). For the upper edge see \cite{Bou}, Section~8.2.
+\end{theorem}
+
+\begin{corollary}[Density and rigidity for Wigner matrices with subexponential tails]
+\label{cor:rigidity_subexp}
+\lean{ProbabilityTheory.hasOptimalDensity_of_isSubexponentialWigner,
+  ProbabilityTheory.hasRigidity_of_isSubexponentialWigner}
+\leanok % sync
+\restsonunproved % sync
+\uses{def:moment_conditions, def:rigidity} % sync
+Such matrices have the density on the optimal scale and are rigid. Compare
+\cite{BGK}, Theorems 2.8 and 2.9, and \cite{Bou}, Theorems 7.3 and 8.2.
+\end{corollary}
+\begin{proof}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:IsWigner, cor:local_law_subexp, thm:spectral_bound, thm:density_from_local_law, thm:rigidity_from_density, thm:no_outliers} % sync
+Combine Corollary~\ref{cor:local_law_subexp} with Theorems \ref{thm:spectral_bound},
+\ref{thm:density_from_local_law}, \ref{thm:no_outliers} and \ref{thm:rigidity_from_density}.
+\end{proof}
+
+\begin{theorem}[Rigidity for generalized Wigner matrices]
+\label{thm:rigidity_generalized}
+\lean{ProbabilityTheory.eigenvalue_rigidity}
+\leanok % sync
+\notproved % sync
+\uses{def:IsGeneralizedWigner, def:moment_conditions, def:rigidity} % sync
+Complex generalized Wigner matrices with fixed $0<c\le C$ and uniform moment bounds are rigid.
+See \cite{EY}, Theorem~11.5, and \cite{BGK}, Theorem~2.9 and Section~12.2.
+\end{theorem}

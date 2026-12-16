@@ -1,0 +1,125 @@
+\chapter{The Marchenko--Pastur law}
+\label{chap:marchenko_pastur}
+
+Let $X_N$ be a random matrix with $p_N$ rows and $N$ columns of independent centred entries of
+variance $1$ over $\K = \R$ or $\C$, with $p_N / N \to y > 0$. The spectral measures of the
+sample covariance matrices $S_N = N^{-1} X_N X_N^*$ (Definition~\ref{def:sampleCovariance})
+converge weakly to the Marchenko--Pastur distribution with ratio $y$
+(Definition~\ref{def:marchenkoPastur}). The library proves this when the fourth moments of the
+entries are bounded uniformly in $N$. \cite{BS}, Theorem~3.10, assumes their condition (3.2.1)
+of Lindeberg type, which is weaker; that form is not stated in the library.
+
+The proof follows that of the semicircle law, with rows of $X$ in the place of rows and columns
+of the Wigner matrix. Write $s$ for the Stieltjes transform of $\mu_{S}$ and $y_N = p/N$.
+
+\begin{lemma}[The deterministic estimate]
+\label{lem:mp_deterministic_estimate}
+\lean{ProbabilityTheory.norm_resolventTransform_sub_marchenkoPastur_le_sum}
+\leanok % sync
+\uses{def:realSpectralMeasure, def:rowResolvent, def:marchenkoPastur} % sync
+Let $X$ be a complex matrix with $p > 0$ rows and $N > 0$ columns and $\im z > 0$. With the row
+forms $u_i$ and row resolvents $R^{(i)}$ of Definition~\ref{def:rowResolvent} for $c = N^{-1}$,
+\[ |s(z) - m_{p/N}(z)| \le \frac{|z|}{(\im z)^2} \cdot \frac{1}{p} \sum_i
+   \Bigl( \bigl| u_i - N^{-1} \tr R^{(i)} \bigr| + \frac{2}{N \im z} \Bigr). \]
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:realSpectralMeasure_eq, def:greenFunction, lem:trace_resolvent, lem:ward, lem:mp_traces, thm:mp_deterministic, def:empirical, thm:mp_stability} % sync
+Theorem~\ref{thm:mp_deterministic} gives the Marchenko--Pastur equation for $s$ with the error
+$-z p^{-1} \sum_i G_{ii} (u_i - N^{-1} \tr R)$. Replace $\tr R$ by $\tr R^{(i)}$ at a cost
+$2 / \im z$ (Lemma~\ref{lem:mp_traces}), bound $|G_{ii}| \le (\im z)^{-1}$, and apply stability
+(Theorem~\ref{thm:mp_stability}); its hypothesis $\im (z s + 1) \ge 0$ holds because $\mu_S$ is
+a probability measure on $[0, \infty)$.
+\end{proof}
+
+\begin{lemma}[The row estimate]
+\label{lem:mp_row_estimate}
+\lean{ProbabilityTheory.integral_norm_sq_rowForm_sub_le}
+\leanok % sync
+\uses{def:independentEnsemble, def:rowResolvent} % sync
+Let $\mu$ be a law on complex $p \times N$ matrices with independent standardized entries
+(Definition~\ref{def:independentEnsemble}), the entries of row $i$ having fourth moments at
+most $M$. For real $c$ and $\im z \ne 0$,
+\[ \E \bigl| u_i - c \, \tr R^{(i)} \bigr|^2 \le \frac{4 c^2 M N}{(\im z)^2}. \]
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:greenFunction, lem:ward, lem:quadratic_form_variance} % sync
+The row $i$ is independent of the other rows, and $R^{(i)}$ depends only on those. For fixed
+other rows this is Lemma~\ref{lem:quadratic_form_variance} with
+$\sum_{k,l} |R^{(i)}_{kl}|^2 \le N / (\im z)^2$; integrate over the other rows.
+\end{proof}
+
+\begin{theorem}[The Stieltjes transform in mean, at a fixed size]
+\label{thm:mp_mean_bound}
+\lean{ProbabilityTheory.integral_norm_resolventTransform_sub_marchenkoPastur_le}
+\leanok % sync
+\uses{def:independentEnsemble, def:realSpectralMeasure, def:sampleCovariance, def:marchenkoPastur} % sync
+Let $\mu$ be a law on complex $p \times N$ matrices, $p, N > 0$, with independent standardized
+entries whose fourth moments are at most $M$, and $\im z > 0$. Then
+\[ \E |s(z) - m_{p/N}(z)| \le \frac{|z|}{(\im z)^2} \Bigl( \sqrt{ \frac{4M}{N (\im z)^2} }
+   + \frac{2}{N \im z} \Bigr). \]
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{lem:mp_deterministic_estimate, lem:mp_row_estimate, def:greenFunction, lem:ward, def:rowResolvent, lem:quadratic_form_variance} % sync
+Take the expectation in Lemma~\ref{lem:mp_deterministic_estimate} and bound the first term by
+Lemma~\ref{lem:mp_row_estimate} with $c = N^{-1}$ and the Cauchy--Schwarz inequality.
+\end{proof}
+
+\begin{theorem}[Concentration for sample covariance matrices]
+\label{thm:mp_concentration}
+\lean{ProbabilityTheory.integral_norm_resolventTransform_mul_conjTranspose_sub_integral_pow_four_le}
+\leanok % sync
+\uses{def:realSpectralMeasure} % sync
+Let $\mu$ be a measure on matrices with $p$ rows over $\K$ under which the entries are
+independent. For real $c$ and $\im z \ne 0$, the Stieltjes transform $s$ of $\mu_{c A A^*}$
+satisfies $\E |s(z) - \E s(z)|^4 \le 256 / (p^2 (\im z)^4)$. No moment is assumed.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{def:toComplex, lem:toComplex, def:spectralMeasure, lem:realSpectralMeasure_eq, def:greenFunction, lem:trace_resolvent, lem:minor_trace, def:empirical, lem:stieltjes_bounds, lem:stieltjes_empirical, lem:bounded_differences} % sync
+Changing one row of $A$ changes one row and one column of $A A^*$, so the argument of
+Theorem~\ref{thm:concentration} applies with the $p$ rows as blocks
+(Lemma~\ref{lem:bounded_differences}).
+\end{proof}
+
+\begin{theorem}[The Marchenko--Pastur law]
+\label{thm:marchenko_pastur}
+\lean{ProbabilityTheory.tendstoWeaklyAE_realSpectralMeasure_marchenkoPastur,
+  ProbabilityTheory.tendsto_integral_integral_realSpectralMeasure_marchenkoPastur}
+\leanok % sync
+\uses{def:independentEnsemble, def:realSpectralMeasure, def:sampleCovariance, def:marchenkoPastur, def:TendstoWeaklyAE} % sync
+Let $y > 0$ and $p_N / N \to y$. Let $X_N$ be random $p_N \times N$ matrices over $\K$ on one
+probability space, each with independent standardized entries, with fourth moments at most $M$
+for all $N$. Then almost surely the spectral measure of $N^{-1} X_N X_N^*$ converges weakly to
+the Marchenko--Pastur distribution with ratio $y$. For a sequence of laws with the same
+hypotheses, the convergence holds in expectation. Nothing is assumed about how the matrices of
+different sizes depend on each other, nor that $p_N \le N$.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{def:toComplex, lem:toComplex, thm:mp_mean_bound, thm:mp_concentration, def:spectralMeasure, lem:realSpectralMeasure_eq, def:greenFunction, lem:trace_resolvent, def:empirical, lem:stieltjes_bounds, lem:stieltjes_empirical, lem:mp_probability, thm:mp_stieltjes, thm:mp_stability, lem:spectral_random_probability, thm:ae_criterion, thm:expectation_criterion, lem:borel_cantelli_fourth} % sync
+Theorem~\ref{thm:mp_mean_bound} and the Lipschitz dependence of $m_y(z)$ on $y$ give
+$\E |s_N(z) - m_y(z)| \to 0$ at each $z$ of the upper half plane, for complex matrices, and for
+real ones through their image over $\C$. The law in expectation follows by
+Theorem~\ref{thm:expectation_criterion}. Almost surely, Theorem~\ref{thm:mp_concentration} and
+Lemma~\ref{lem:borel_cantelli_fourth} give the convergence of $s_N(z)$, and
+Theorem~\ref{thm:ae_criterion} concludes.
+\end{proof}
+
+\begin{corollary}[Wishart matrices]
+\label{cor:wishart}
+\lean{ProbabilityTheory.tendsto_integral_integral_realSpectralMeasure_realGinibreEnsemble,
+  ProbabilityTheory.tendsto_integral_integral_realSpectralMeasure_complexGinibreEnsemble}
+\leanok % sync
+\uses{def:independentEnsemble, def:realSpectralMeasure, def:sampleCovariance, def:marchenkoPastur} % sync
+The Marchenko--Pastur law holds in expectation for real and complex Wishart matrices
+$N^{-1} A A^*$, with $A$ from the real or complex Ginibre ensemble with $p_N$ rows and $N$
+columns, $p_N / N \to y > 0$.
+\end{corollary}
+\begin{proof}
+\leanok % sync
+\uses{def:stdComplexGaussian, thm:marchenko_pastur} % sync
+Gaussian entries have fourth moments bounded independently of $N$.
+\end{proof}

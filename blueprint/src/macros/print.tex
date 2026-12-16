@@ -1,0 +1,41 @@
+% Macros used only by the printed version. Each needs a counterpart in macros/web.tex.
+%
+% The web version, compiled by plasTeX, knows \lean, \leanok and \uses and builds the dependency
+% graph from them. The printed version has no graph: it prints the Lean names under the heading
+% of each statement, and ignores the rest.
+
+\definecolor{leangray}{gray}{0.35}
+
+\ExplSyntaxOn
+% One Lean name, in a typewriter face, with a line break allowed after each dot.
+\cs_new_protected:Npn \dyson_lean_name:n #1
+ {
+  \tl_set:Nx \l_tmpa_tl { \tl_to_str:n {#1} }
+  \tl_replace_all:Nnn \l_tmpa_tl { . } { . \allowbreak }
+  \mbox{} \tl_use:N \l_tmpa_tl
+ }
+\NewDocumentCommand{\lean}{m}
+ {
+  \par \noindent
+  { \footnotesize \ttfamily \color{leangray} \raggedright
+    \clist_map_inline:nn {#1} { \dyson_lean_name:n {##1} \par \noindent }
+  }
+  \ignorespaces
+ }
+% Arguments of \uses must be real labels: an invisible reference makes LaTeX warn when one is not.
+\NewDocumentCommand{\uses}{m}
+ {\clist_map_inline:nn{#1}{\vphantom{\ref{##1}}}%
+  \ignorespaces}
+\NewDocumentCommand{\proves}{m}
+ {\clist_map_inline:nn{#1}{\vphantom{\ref{##1}}}%
+  \ignorespaces}
+\ExplSyntaxOff
+
+\newcommand{\discussion}[1]{}
+\newcommand{\leanok}{}
+\newcommand{\mathlibok}{}
+\newcommand{\notready}{}
+
+% Notices written by scripts/blueprint_sync.py.
+\newcommand{\notproved}{\textsf{\small [Stated in Lean; not proved.]}\ }
+\newcommand{\restsonunproved}{\textsf{\small [Proved in Lean from statements that are not proved.]}\ }

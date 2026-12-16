@@ -1,0 +1,567 @@
+\chapter{Measures on the real line}
+\label{chap:measures}
+
+This chapter collects what the library says about a single measure on $\R$: the empirical measure
+of a finite family of points, the quantile function, and the Stieltjes transform. Nothing here
+is random.
+
+\section{Empirical measures}
+
+\begin{definition}[Empirical measure]
+\label{def:empirical}
+\lean{MeasureTheory.Measure.empirical}
+\leanok % sync
+For a finite family of points $x = (x_i)_{i \in \iota}$ of a measurable space, the
+\emph{empirical measure} of $x$ is the average of the Dirac masses at the points,
+\[ L(x) = \frac{1}{|\iota|} \sum_{i \in \iota} \delta_{x_i}. \]
+Points are counted with multiplicity. For an empty family it is the zero measure; otherwise it is
+a probability measure.
+\end{definition}
+
+This is the measure written $L_N = N^{-1}\sum_i \delta_{x_i}$ in random matrix theory. Mathlib's
+\code{MeasureTheory.empiricalMeasure} is a different object, an average along an orbit.
+
+\begin{lemma}[Integrating against an empirical measure]
+\label{lem:integral_empirical}
+\lean{MeasureTheory.Measure.integral_empirical, MeasureTheory.Measure.lintegral_empirical}
+\leanok % sync
+\uses{def:empirical} % sync
+If singletons are measurable, then for every function $f$ with values in a Banach space, or in
+$[0, \infty]$,
+\[ \int f \, \dd L(x) = \frac{1}{|\iota|} \sum_{i} f(x_i). \]
+No measurability of $f$ is needed. Every function with values in a normed space is integrable;
+for a function with values in $[0, \infty]$ the integral is the extended one and can be
+infinite.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+The integral against a finite sum of Dirac masses is the sum of the values. A Dirac mass on a
+space with measurable singletons integrates every function.
+\end{proof}
+
+\begin{lemma}[Images and relabelling]
+\label{lem:empirical_map}
+\lean{MeasureTheory.Measure.empirical_map, MeasureTheory.Measure.empirical_comp_equiv}
+\leanok % sync
+\uses{def:empirical} % sync
+The image of $L(x)$ under a measurable map $g$ is $L(g \circ x)$, and $L(x \circ e) = L(x)$ for
+every bijection $e$ of the index set.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+The image of a Dirac mass is a Dirac mass, and a sum over the index set does not change under a
+bijection.
+\end{proof}
+
+\section{The quantile function}
+
+\begin{definition}[Quantile function]
+\label{def:quantile}
+\lean{MeasureTheory.Measure.quantile}
+\leanok % sync
+For a measure $\mu$ on $\R$ and a real number $t$,
+\[ Q_\mu(t) = \inf \{ x \in \R : t \le \mu(-\infty, x] \}. \]
+The mass is compared with $t$ in $[0, \infty]$. The value is $0$ when the set is empty ($t$
+above the total mass) and when it is not bounded below ($t \le 0$).
+\end{definition}
+
+\begin{lemma}[The quantile is a minimum for finite measures]
+\label{lem:quantile_le_iff}
+\lean{MeasureTheory.Measure.quantile_le_iff}
+\leanok % sync
+\uses{def:quantile} % sync
+Let $\mu$ be a finite measure on $\R$ and $0 < t < \mu(\R)$. Then for every $x$,
+\[ Q_\mu(t) \le x \iff t \le \mu(-\infty, x]. \]
+\end{lemma}
+\begin{proof}
+\leanok % sync
+The set of $x$ with $t \le \mu(-\infty, x]$ is an upper set, nonempty because $t < \mu(\R)$ and
+bounded below because $t > 0$. It contains its infimum because a finite measure is continuous
+from above along $(-\infty, x_n]$ with $x_n$ decreasing to the infimum.
+\end{proof}
+
+For an infinite measure the infimum need not be attained; the library proves an example.
+
+\begin{lemma}[Quantiles of an empirical measure]
+\label{lem:quantile_empirical}
+\lean{MeasureTheory.Measure.quantile_empirical_of_monotone,
+  MeasureTheory.Measure.quantile_empirical_eq_comp_sort}
+\leanok % sync
+\uses{def:empirical, def:quantile} % sync
+If $x_0 \le \dots \le x_{N-1}$ then $Q_{L(x)}\bigl((k+1)/N\bigr) = x_k$ for every $k < N$. For a
+family in any order, the quantiles at the levels $(k+1)/N$ list the family sorted in increasing
+order.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:empirical_map} % sync
+For a nondecreasing family, at least $k + 1$ of the points are at most $y$ if and only if
+$x_k \le y$. So the set in Definition~\ref{def:quantile} is $[x_k, \infty)$. The general case
+follows because the empirical measure does not depend on the labelling
+(Lemma~\ref{lem:empirical_map}).
+\end{proof}
+
+\begin{lemma}[Distribution functions and intervals]
+\label{lem:kolmogorov_intervals}
+\lean{MeasureTheory.Measure.abs_real_Iio_sub_le_of_forall_Iic,
+  MeasureTheory.Measure.abs_real_sub_le_of_ordConnected}
+\leanok % sync
+Let $\mu$ and $\nu$ be probability measures on $\R$ with
+$|\mu(-\infty, x] - \nu(-\infty, x]| \le \delta$ for every $x$. Then
+$|\mu(-\infty, x) - \nu(-\infty, x)| \le \delta$ for every $x$, and
+$|\mu(I) - \nu(I)| \le 2\delta$ for every interval $I$, open, closed or half open, bounded or
+not. (The first statement holds for finite measures.)
+\end{lemma}
+\begin{proof}
+\leanok % sync
+The open half line $(-\infty, x)$ is the increasing union of the half lines
+$(-\infty, x - 1/(n+1)]$. An interval is a difference of two half lines, each open or closed,
+or the complement of one, and of two such half lines one contains the other.
+\end{proof}
+
+\begin{lemma}[Sorting is measurable]
+\label{lem:measurable_sort}
+\lean{measurable_comp_sort}
+\leanok % sync
+The map $\R^N \to \R^N$ that sorts a configuration in increasing order is measurable.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:empirical, lem:empirical_map} % sync
+The $k$-th coordinate of the sorted configuration is at most $y$ exactly when at least $k + 1$
+of the points are, that is, when $L(x)(-\infty, y] \ge (k+1)/N$. The mass that $L(x)$ gives to
+a half line is a measurable function of $x$.
+\end{proof}
+
+\section{The Stieltjes transform}
+
+The Stieltjes transform of a measure $\mu$ on $\R$ is
+\[ s_\mu(z) = \int \frac{\mu(\dd x)}{x - z}, \qquad z \in \C \mathbin{\backslash} \R. \]
+The library does not define it: it is mathlib's \code{MeasureTheory.resolventTransform μ z} for
+$\mu$ a measure on $\R$ and $z$ complex. The sign convention is that of Anderson--Guionnet--Zeitouni
+\cite{AGZ}, Tao \cite{Tao}, Bai--Silverstein \cite{BS} and Erd\H{o}s--Yau \cite{EY}; with it $s_\mu$
+maps the upper half plane to itself, for a finite measure $\mu \ne 0$. For real $z$ the Lean value is a convention, and the results
+below assume $\im z \ne 0$.
+
+\begin{lemma}[Bounds on the Stieltjes transform]
+\label{lem:stieltjes_bounds}
+\lean{MeasureTheory.norm_resolventTransform_le, MeasureTheory.norm_resolventTransform_sub_le}
+\leanok % sync
+For a finite measure $\mu$ and $z, w$ off the real axis,
+\[ |s_\mu(z)| \le \frac{\mu(\R)}{|\im z|}, \qquad
+   |s_\mu(z) - s_\mu(w)| \le \frac{|z - w| \, \mu(\R)}{|\im z| \, |\im w|}. \]
+\end{lemma}
+\begin{proof}
+\leanok % sync
+$|x - z|^{-1} \le |\im z|^{-1}$ for real $x$, and
+$(x - z)^{-1} - (x - w)^{-1} = (z - w)(x - z)^{-1}(x - w)^{-1}$.
+\end{proof}
+
+\begin{lemma}[Imaginary part]
+\label{lem:stieltjes_im}
+\lean{MeasureTheory.im_resolventTransform, MeasureTheory.im_resolventTransform_nonneg,
+  MeasureTheory.im_resolventTransform_pos}
+\leanok % sync
+For a finite measure $\mu$ and $\im z \ne 0$,
+\[ \im s_\mu(z) = \int \frac{\im z}{(x - \re z)^2 + (\im z)^2} \, \mu(\dd x). \]
+In particular $\im s_\mu(z) \ge 0$ when $\im z > 0$, with strict inequality if $\mu \ne 0$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+Take the imaginary part of $(x - z)^{-1}$ under the integral.
+\end{proof}
+
+\begin{lemma}[Stieltjes transform of an empirical measure]
+\label{lem:stieltjes_empirical}
+\lean{MeasureTheory.resolventTransform_empirical}
+\leanok % sync
+\uses{def:empirical} % sync
+For a finite family $x$ of real numbers and every complex $z$,
+$s_{L(x)}(z) = |\iota|^{-1} \sum_i (x_i - z)^{-1}$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:integral_empirical} % sync
+Lemma~\ref{lem:integral_empirical}.
+\end{proof}
+
+\begin{lemma}[Smoothing by the Cauchy kernel]
+\label{lem:cauchy_smoothing}
+\lean{MeasureTheory.integral_mul_im_resolventTransform}
+\leanok % sync
+For a finite measure $\mu$ on $\R$, a bounded continuous $f$ and $\varepsilon > 0$,
+\[ \int_{\R} f(x) \, \im s_\mu(x + i\varepsilon) \, \dd x
+   = \int \Bigl( \int_{\R} \frac{f(t + \varepsilon u)}{1 + u^2} \, \dd u \Bigr) \mu(\dd t). \]
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:stieltjes_im} % sync
+Lemma~\ref{lem:stieltjes_im}, Fubini, and the substitution $x = t + \varepsilon u$.
+\end{proof}
+
+\begin{theorem}[Stieltjes inversion]
+\label{thm:stieltjes_inversion}
+\lean{MeasureTheory.tendsto_integral_mul_im_resolventTransform}
+\leanok % sync
+Let $\mu$ be a finite measure on $\R$ and $f$ a bounded continuous function. Then
+\[ \int_{\R} f(x) \, \im s_\mu(x + i\varepsilon) \, \dd x \longrightarrow \pi \int f \, \dd\mu
+   \qquad (\varepsilon \downarrow 0). \]
+This is the weak form of Stieltjes inversion. For intervals with atom-free endpoints see
+\cite{AGZ}, Theorem~2.4.3.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{lem:cauchy_smoothing} % sync
+In Lemma~\ref{lem:cauchy_smoothing} the inner integral is bounded by $\pi \sup |f|$ and tends
+to $\pi f(t)$ by dominated convergence, and a second application of dominated convergence
+gives the limit.
+\end{proof}
+
+\begin{theorem}[Uniqueness]
+\label{thm:stieltjes_unique}
+\lean{MeasureTheory.eq_of_resolventTransform_eq}
+\leanok % sync
+Two finite measures on $\R$ with the same Stieltjes transform on the upper half plane are equal.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{thm:stieltjes_inversion} % sync
+By Theorem~\ref{thm:stieltjes_inversion} they give the same integral to every bounded continuous
+function.
+\end{proof}
+
+\begin{theorem}[Continuity theorem, quantitative form]
+\label{thm:stieltjes_continuity_quant}
+\lean{MeasureTheory.exists_countable_forall_exists_finset_abs_integral_sub_lt}
+\leanok % sync
+There is a countable set $D$ of points of the upper half plane with the following property. For
+every probability measure $\nu$ on $\R$, every bounded continuous $f$ and every $\delta > 0$
+there are a finite set $Z \subseteq D$ and $\eta > 0$ such that every probability measure $\mu$
+with $|s_\mu(z) - s_\nu(z)| < \eta$ for all $z \in Z$ satisfies
+$\bigl| \int f \, \dd\mu - \int f \, \dd\nu \bigr| < \delta$.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{lem:stieltjes_bounds, lem:cauchy_smoothing} % sync
+First let $f$ be compactly supported. Smoothing $f$ by the Cauchy kernel of width $\varepsilon$
+changes it uniformly by little, and the integral of the smoothed function against $\mu$ is
+$\pi^{-1} \int f(x) \im s_\mu(x + i \varepsilon) \dd x$ by Lemma~\ref{lem:cauchy_smoothing}. That integral is over a compact set and
+$x \mapsto s_\mu(x + i\varepsilon)$ is Lipschitz with a constant that does not depend on $\mu$
+(Lemma~\ref{lem:stieltjes_bounds}), so it is controlled by the values at finitely many points
+$x + i \varepsilon$ with $x$ rational and $\varepsilon = 1/(p+1)$. For general $f$, tightness of
+the single measure $\nu$ and a compactly supported cutoff reduce to the first case, the mass of
+$\mu$ outside the cutoff being controlled through the cutoff itself. The set $D$ is the set of
+$x + i/(p+1)$ with $x$ rational and $p$ a natural number.
+\end{proof}
+
+The quantitative form is what the almost sure semicircle law needs: a countable set of points of
+the upper half plane, chosen before the random matrix, controls every test function.
+
+\begin{theorem}[Continuity theorem]
+\label{thm:stieltjes_continuity}
+\lean{MeasureTheory.ProbabilityMeasure.tendsto_iff_tendsto_resolventTransform}
+\leanok % sync
+Let $\mu_i$ and $\mu$ be probability measures on $\R$. Then $\mu_i \to \mu$ weakly, along any
+filter, if and only if $s_{\mu_i}(z) \to s_\mu(z)$ at every point $z$ of the upper half plane.
+Compare \cite{AGZ}, Theorem~2.4.4.
+\end{theorem}
+
+\begin{proof}
+\leanok % sync
+\uses{thm:stieltjes_continuity_quant} % sync
+If the measures converge weakly, the transforms converge because the real and imaginary parts
+of $x \mapsto (x - z)^{-1}$ are bounded and continuous. The converse is
+Theorem~\ref{thm:stieltjes_continuity_quant}.
+\end{proof}
+
+The limit $\mu$ is part of the statement. That the transforms converge is not enough: those of
+$\delta_n$ tend to $0$ and $\delta_n$ has no weak limit. In general the limit of the transforms
+is the transform of a measure of mass at most $1$, and the convergence is vague
+(\cite{AGZ}, Theorem~2.4.4~(b)).
+
+\section{The semicircle distribution}
+
+\begin{definition}[Semicircle distribution]
+\label{def:semicircle}
+\lean{ProbabilityTheory.semicirclePDFReal, ProbabilityTheory.semicirclePDF,
+  ProbabilityTheory.semicircle}
+\leanok % sync
+For a real $m$ and $v \ge 0$, the \emph{semicircle distribution} with mean $m$ and variance $v$
+is, for $v > 0$, the measure on $\R$ with density
+\[ \rho_{m,v}(x) = \frac{1}{2 \pi v} \sqrt{ \bigl( 4v - (x - m)^2 \bigr)_+ }, \]
+and for $v = 0$ the Dirac mass at $m$. The standard one, $\rho_{sc}$, has $m = 0$ and $v = 1$
+and is carried by $[-2, 2]$.
+\end{definition}
+
+It is parametrized like mathlib's \code{gaussianReal}. It is a probability measure for all
+parameters.
+
+\begin{lemma}[Moments]
+\label{lem:semicircle_moments}
+\lean{ProbabilityTheory.integral_pow_two_mul_semicircle,
+  ProbabilityTheory.integral_pow_two_mul_add_one_semicircle}
+\leanok % sync
+\uses{def:semicircle} % sync
+The moment of order $2k$ of the standard semicircle distribution is the Catalan number $C_k$,
+and the odd moments of a centred semicircle distribution vanish.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+The odd moments vanish by symmetry. For the even ones, differentiating
+$x^{2k+1} (4 - x^2)^{3/2}$ gives a recurrence between consecutive even moments, which is the
+recurrence $C_{k+1} = \frac{2(2k+1)}{k+2} C_k$ of the Catalan numbers.
+\end{proof}
+
+\begin{theorem}[Stieltjes transform of the semicircle distribution]
+\label{thm:semicircle_stieltjes}
+\lean{ProbabilityTheory.resolventTransform_semicircle_sq_add}
+\leanok % sync
+\uses{def:semicircle} % sync
+The Stieltjes transform $m_{sc}$ of the standard semicircle distribution satisfies, for
+$\im z \ne 0$,
+\[ m_{sc}(z)^2 + z \, m_{sc}(z) + 1 = 0. \]
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{lem:stieltjes_bounds} % sync
+An integration by parts gives the first order differential equation
+$(z^2 - 4) \, m_{sc}'(z) = z \, m_{sc}(z) + 2$. With it, the function
+$(m_{sc}^2 + z m_{sc} + 1) / (z^2 - 4)$ has derivative zero on the upper half plane, so it is
+constant there; and it tends to $0$ along the imaginary axis. The lower half plane follows by
+conjugation.
+\end{proof}
+
+\begin{theorem}[Stability of the semicircle equation]
+\label{thm:semicircle_stability}
+\lean{ProbabilityTheory.norm_sub_resolventTransform_semicircle_le,
+  ProbabilityTheory.eq_resolventTransform_semicircle}
+\leanok % sync
+\uses{def:semicircle} % sync
+Let $\im z > 0$ and $\im s \ge 0$. Then
+\[ |s - m_{sc}(z)| \le \frac{|s^2 + z s + 1|}{\im z}. \]
+In particular $m_{sc}(z)$ is the only solution of $s^2 + z s + 1 = 0$ with $\im s > 0$.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{lem:stieltjes_im, thm:semicircle_stieltjes} % sync
+For every $s$, $(s - m_{sc})(s + z + m_{sc}) = s^2 + z s + 1$, by
+Theorem~\ref{thm:semicircle_stieltjes}. The second factor has imaginary part at least $\im z$
+when $\im s \ge 0$, because $\im m_{sc}(z) \ge 0$.
+\end{proof}
+
+This estimate holds at a fixed distance from the real axis and is all that the global law
+needs. The local law needs stability near the axis, which is not in the library.
+
+\begin{lemma}[Quantiles of the semicircle distribution]
+\label{lem:semicircle_quantiles}
+\lean{ProbabilityTheory.semicircle_Iic_lt, ProbabilityTheory.semicircle_Iic_zero,
+  ProbabilityTheory.quantile_semicircle_half, ProbabilityTheory.quantile_semicircle_one,
+  ProbabilityTheory.quantile_semicircle_mono, ProbabilityTheory.quantile_semicircle_mem_Icc,
+  ProbabilityTheory.quantile_semicircle_le_iff}
+\leanok % sync
+\uses{def:quantile, def:semicircle} % sync
+Let $F(x) = \rho_{sc}(-\infty, x]$ be the distribution function of the standard semicircle
+distribution and $Q$ its quantile function (Definition~\ref{def:quantile}). Then $F(a) < F(b)$
+whenever $a < b$, $a < 2$ and $b > -2$, and $F(0) = 1/2$. On the levels $0 < t \le 1$ the
+function $Q$ is nondecreasing with values in $[-2, 2]$, and $Q(1/2) = 0$, $Q(1) = 2$. For these
+levels, $Q(t) \le x$ if and only if $t \le F(x)$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:quantile_le_iff} % sync
+The density is positive on $(-2, 2)$, so an interval $(a, b]$ that meets $(-2, 2)$ has positive
+mass. The distribution is symmetric and has no atom at $0$, which gives $F(0) = 1/2$. Its
+support is $[-2, 2]$, so $F(2) = 1$ and $F(x) = 0$ for $x < -2$. For a level $t < 1$ the
+statements on $Q$ follow from Lemma~\ref{lem:quantile_le_iff}. At the level $1$ that lemma does
+not apply; there the set of the $x$ with $F(x) \ge 1$ is $[2, \infty)$, because $F$ is strictly
+increasing up to $2$.
+\end{proof}
+
+\begin{lemma}[A quantile grid controls the distribution function]
+\label{lem:quantile_grid}
+\lean{MeasureTheory.Measure.real_Iic_quantile,
+  MeasureTheory.Measure.abs_real_Iic_sub_le_of_quantile_grid}
+\leanok % sync
+\uses{def:quantile} % sync
+Let $F,G$ be distribution functions of probability measures on the line, with $F$ continuous.
+For $0<t<1$, $F(Q_F(t))=t$. If $N\ge 1$ and $|F-G|\le\delta$ at the points
+$Q_F(j/N)$ for $1\le j<N$, where $\delta\ge0$, then
+$\sup_x|F(x)-G(x)|\le\delta+1/N$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:quantile_le_iff} % sync
+Continuity gives equality at the first crossing of each level.
+Bracket $F(x)$ by consecutive grid levels. Monotonicity bounds $G(x)$ using the values
+at the corresponding quantiles, with $0$ and $1$ as bounds in the two tails.
+\end{proof}
+
+\begin{lemma}[Quantiles away from the edges]
+\label{lem:semicircle_quantiles_bulk}
+\lean{ProbabilityTheory.semicircle_Ioc_le, ProbabilityTheory.abs_quantile_semicircle_le,
+  ProbabilityTheory.one_div_eight_le_semicirclePDFReal_zero_one,
+  ProbabilityTheory.abs_quantile_semicircle_le_of_margin,
+  ProbabilityTheory.exists_pos_le_semicirclePDFReal_quantile}
+\leanok % sync
+\uses{def:quantile, def:semicircle} % sync
+The standard semicircle distribution gives mass at most $(b - a)/\pi$ to $(a, b]$ for $a\le b$.
+For $0<r\le t\le 1-r$ we have $|Q(t)|\le 2-\pi r$, so the density at these quantiles
+has a positive lower bound depending only on $r$. For
+$1/8 \le t \le 7/8$ its quantile satisfies $|Q(t)| \le 17/10$, and its density is at least $1/8$
+on $[-17/10, 17/10]$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:semicircle_quantiles, lem:quantile_grid} % sync
+The density is at most $1/\pi$. Each tail at $Q(t)$ carries mass at least $r$ by
+Lemma~\ref{lem:quantile_grid}, so the distance to either edge is at least $\pi r$.
+In particular, the mass of $(17/10, 2]$ is at most $1/10$, which gives
+$F(17/10) \ge 7/8$, and the mass of $(-\infty, -17/10]$ is less than $1/8$. The bounds on $Q$
+follow from Lemma~\ref{lem:quantile_le_iff}. On $[-17/10, 17/10]$ the density is at least
+$\sqrt{4 - (17/10)^2} / (2\pi) \ge 1/(2\pi) \ge 1/8$.
+\end{proof}
+
+The numbers $Q((k+1)/N)$, $k < N$, are the classical locations of
+Chapters \ref{chap:local} and \ref{chap:universality}. The two lemmas are used in the tests of
+Chapter~\ref{chap:tests} only. The second is a quantitative form, with constants that are not
+optimal, of the fact that the classical locations of the bulk stay away from the edges.
+
+\section{The Marchenko--Pastur distribution}
+
+\begin{definition}[Marchenko--Pastur distribution]
+\label{def:marchenkoPastur}
+\lean{ProbabilityTheory.marchenkoPasturPDFReal, ProbabilityTheory.marchenkoPastur}
+\leanok % sync
+For a real $y$, the \emph{Marchenko--Pastur distribution} with ratio $y$ is the measure on $\R$
+with density
+\[ \frac{1}{2 \pi y x} \sqrt{ \bigl( (b - x)(x - a) \bigr)_+ }, \qquad
+   a = (1 - \sqrt y)^2, \quad b = (1 + \sqrt y)^2, \]
+plus an atom of mass $(1 - 1/y)_+$ at $0$. It is meant for $y > 0$.
+\end{definition}
+
+\begin{lemma}[It is a probability measure]
+\label{lem:mp_probability}
+\lean{ProbabilityTheory.isProbabilityMeasure_marchenkoPastur,
+  ProbabilityTheory.lintegral_marchenkoPasturPDFReal}
+\leanok % sync
+\uses{def:marchenkoPastur} % sync
+For $y > 0$ the density has mass $\min(1, 1/y)$, and the Marchenko--Pastur distribution is a
+probability measure, carried by $[0, \infty)$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:stieltjes_im, def:semicircle, thm:semicircle_stieltjes} % sync
+The density times $x$ is the density of the semicircle distribution with mean $1 + y$ and
+variance $y$. So the mass of the density on $\{x > \varepsilon\}$ is an integral of $1/x$
+against that semicircle distribution, which is computed as a limit of values of its Stieltjes
+transform at $i \varepsilon_n$ with $\varepsilon_n \to 0$, using the quadratic equation that
+this transform solves.
+\end{proof}
+
+\begin{theorem}[Stieltjes transform of the Marchenko--Pastur distribution]
+\label{thm:mp_stieltjes}
+\lean{ProbabilityTheory.resolventTransform_marchenkoPastur_sq_add}
+\leanok % sync
+\uses{def:marchenkoPastur} % sync
+For $y > 0$ and $\im z \ne 0$, the Stieltjes transform $m_y$ of the Marchenko--Pastur
+distribution satisfies
+\[ y z \, m_y(z)^2 + (z + y - 1) \, m_y(z) + 1 = 0. \]
+The explicit transform in \cite{BS}, Lemma~3.11, (3.3.1), satisfies this quadratic when
+$\sigma^2 = 1$.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{def:semicircle, thm:semicircle_stieltjes, lem:mp_probability} % sync
+With $S$ the Stieltjes transform of the semicircle distribution with mean $1 + y$ and variance
+$y$, one has $z \, m_y(z) = S(z) - 1$, and $S$ solves $y S^2 + (z - 1 - y) S + 1 = 0$ by
+Theorem~\ref{thm:semicircle_stieltjes} and an affine change of variable.
+\end{proof}
+
+\begin{theorem}[Stability of the Marchenko--Pastur equation]
+\label{thm:mp_stability}
+\lean{ProbabilityTheory.norm_sub_resolventTransform_marchenkoPastur_le}
+\leanok % sync
+\uses{def:marchenkoPastur} % sync
+Let $y > 0$, $\im z > 0$ and $\im (z s + 1) \ge 0$. Then
+\[ |s - m_y(z)| \le \frac{|y z s^2 + (z + y - 1) s + 1|}{\im z}. \]
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{lem:mp_probability, thm:mp_stieltjes} % sync
+With $m = m_y(z)$ the polynomial is $(s - m) \bigl( y (z s + 1) + y (z m + 1) + z - y - 1 \bigr)$,
+and the second factor has imaginary part at least $\im z$, since $\im (z m + 1) \ge 0$ for the
+Stieltjes transform of a probability measure on $[0, \infty)$.
+\end{proof}
+
+\section{Nevanlinna functions}
+
+\begin{definition}[Nevanlinna function]
+\label{def:nevanlinna}
+\lean{IsNevanlinna}
+\leanok % sync
+A function $f : \C \to \C$ is a \emph{Nevanlinna function} if it is holomorphic on the upper half
+plane and $\im f \ge 0$ there. Only its values on the upper half plane matter.
+\end{definition}
+
+\begin{lemma}[Stieltjes transforms are Nevanlinna functions]
+\label{lem:nevanlinna_stieltjes}
+\lean{MeasureTheory.isNevanlinna_resolventTransform}
+\leanok % sync
+\uses{def:nevanlinna} % sync
+The Stieltjes transform of a finite measure on $\R$ is a Nevanlinna function.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:stieltjes_im} % sync
+It is differentiable off the real axis, by differentiation under the integral, and its
+imaginary part is nonnegative by Lemma~\ref{lem:stieltjes_im}.
+\end{proof}
+
+The next five statements are in the library without proof. Mathlib has no Herglotz
+representation at the pinned commit.
+
+\begin{theorem}[Integral representation]
+\label{thm:nevanlinna_representation}
+\lean{isNevanlinna_iff_exists_integral}
+\leanok % sync
+\notproved % sync
+\uses{def:nevanlinna} % sync
+A function $f$ is a Nevanlinna function if and only if there are $a \ge 0$, a real $b$ and a
+finite measure $\mu$ on $\R$ such that, on the upper half plane,
+\[ f(z) = a z + b + \int \frac{1 + x z}{x - z} \, \mu(\dd x). \]
+\end{theorem}
+
+This is the representation of \cite{BH}, Definition~1.1, (1.1), which is written with the kernel
+$(x - z)^{-1} - x (1 + x^2)^{-1}$ and a measure $\nu$ with $\int (1 + x^2)^{-1} \dd\nu < \infty$:
+take $\dd\mu = (1 + x^2)^{-1} \dd\nu$. Real constants are Nevanlinna functions here, as there.
+
+\begin{theorem}[Nevanlinna functions that are Stieltjes transforms]
+\label{thm:nevanlinna_stieltjes}
+\lean{IsNevanlinna.exists_eq_resolventTransform,
+  IsNevanlinna.exists_eq_resolventTransform_of_tendsto}
+\leanok % sync
+\notproved % sync
+\uses{def:nevanlinna} % sync
+A Nevanlinna function $f$ with $y \, |f(iy)|$ bounded for $y \ge 1$ is the Stieltjes transform
+of a finite measure on $\R$. If $iy \, f(iy) \to -1$ as $y \to \infty$, the measure is a
+probability measure.
+\end{theorem}
+
+\begin{lemma}[Dichotomy]
+\label{lem:nevanlinna_dichotomy}
+\lean{IsNevanlinna.im_pos_or_exists_eq}
+\leanok % sync
+\notproved % sync
+\uses{def:nevanlinna} % sync
+A Nevanlinna function either has positive imaginary part on the whole upper half plane or is a
+real constant there.
+\end{lemma}
+
+\begin{lemma}[Schwarz--Pick bound]
+\label{lem:nevanlinna_schwarz_pick}
+\lean{IsNevanlinna.norm_deriv_le}
+\leanok % sync
+\notproved % sync
+\uses{def:nevanlinna} % sync
+For a Nevanlinna function $f$ and $\im z > 0$, $|f'(z)| \le \im f(z) / \im z$.
+\end{lemma}

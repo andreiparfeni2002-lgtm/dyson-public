@@ -1,0 +1,499 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amssymb,amsmath,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyvrb}
+\usepackage[colorlinks,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\setlist{nosep,leftmargin=2em}
+
+\usepackage{newunicodechar}
+% Overleaf cannot store characters outside the Basic Multilingual Plane, so the
+% Lean symbol for the scalar field (double-struck k) is typed as ḵ in the excerpts below.
+\newcommand{\lsym}[1]{\ensuremath{#1}}
+\newunicodechar{ℝ}{\lsym{\mathbb{R}}}\newunicodechar{ℕ}{\lsym{\mathbb{N}}}
+\newunicodechar{ℂ}{\lsym{\mathbb{C}}}\newunicodechar{ḵ}{\lsym{\Bbbk}}
+\newunicodechar{μ}{\lsym{\mu}}\newunicodechar{Ω}{\lsym{\Omega}}\newunicodechar{ω}{\lsym{\omega}}
+\newunicodechar{∀}{\lsym{\forall}}\newunicodechar{ᵐ}{\lsym{^{m}}}
+\newunicodechar{∃}{\lsym{\exists}}\newunicodechar{∧}{\lsym{\wedge}}
+\newunicodechar{→}{\lsym{\to}}\newunicodechar{↦}{\lsym{\mapsto}}
+\newunicodechar{≠}{\lsym{\neq}}\newunicodechar{≤}{\lsym{\le}}
+\newunicodechar{∂}{\lsym{\partial}}\newunicodechar{∫}{\lsym{\textstyle\int}}
+\newunicodechar{‖}{\lsym{\|}}\newunicodechar{√}{\lsym{\surd}}
+\newunicodechar{⁻}{\lsym{^{-1}}}\newunicodechar{•}{\lsym{\bullet}}
+\newunicodechar{⟨}{\lsym{\langle}}\newunicodechar{⟩}{\lsym{\rangle}}
+\newunicodechar{¹}{}\newunicodechar{×}{\lsym{\times}}\newunicodechar{¬}{\lsym{\neg}}
+\DefineVerbatimEnvironment{leancode}{Verbatim}{fontsize=\footnotesize,xleftmargin=1.5em}
+
+\title[Dyson: random matrix theory in Lean 4]{Dyson: a Lean 4 library for random matrix theory\\ in the style of mathlib}
+\author{Andrei Alexandru Parfeni}
+\date{15 December 2026. While AI was heavily used in this project, I wrote this report myself.}
+\thanks{Final project for MATH-GA 2650, a graduate-level course on computer-assisted autoformalization. The library is included in the .zip folder associated with my submission.}
+
+\begin{document}
+
+\begin{abstract}
+For my final project submission, I built Dyson, a Lean~4 library of definitions and core results of random matrix theory (RMT), written in
+the conventions of mathlib. The primary contribution of this project is its definitions of important objects and results in RMT, previously missing from mathlib, which Dyson builds carefully and rigorously and which I personally reviewed for faithfulness. To showcase their usefulness, I also used them to prove Wigner's semicircle law under the Lindeberg condition
+in three modes of convergence, the Marchenko--Pastur law under bounded fourth moments,
+the loop equations of every rank in moment form for $\beta$-ensembles, and the
+Schwinger--Dyson equations of the GUE. Meanwhile, I stated the local semicircle law, rigidity, and universality results mostly without proof. I made heavy use of coding agents (primarily Claude Code) to prove theorems and lemmas, following the established blueprints coming from standard textbooks and published papers that I provided. I also checked examples and counterexamples for every important result, to ensure that the definitions express the intended mathematics and are neither vacuous nor meaningless.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+My own research at Courant is in random matrix theory (RMT), so I chose to work on creating important but missing building blocks of my own research area in Lean. The standard graduate-level introduction to random matrix theory uses two books I personally studied last year: Anderson, Guionnet, and
+Zeitouni~\cite{AGZ} and the RMT lecture notes by Tao~\cite{T}. While the historical justification for studying random matrices came from Wishart's exploration of statistics and Wigner's work on the energy levels of atomic nuclei, modern RMT research has a core built on the local semicircle law
+\cite{EY,BGK}, universality results \cite{EY}, free probability, and many other such directions. 
+
+At the commit of mathlib~\cite{mathlib} used here, mathlib has the probabilistic prerequisites
+(Gaussian measures, the central limit theorem, eigenvalues of Hermitian matrices, a resolvent
+transform of measures), but essentially no RMT. To illustrate what I mean, Wigner matrices are not even defined, nor are the semicircle or Marchenko--Pastur convergence theorems stated. My goal was a library of \emph{definitions} for the subject that mathlib could absorb, with
+introductory theorems proved from them and modern statements written against them.
+
+\subsection*{Contributions}
+\begin{itemize}
+\item A dictionary of 91 definitions: spectral measures, Wigner matrices through variance
+  profiles, the Gaussian ensembles, $\beta$-ensembles, modes of convergence of random measures,
+  stochastic domination, the local law, rigidity, and the four notions of bulk universality of
+  Erd\H{o}s and Yau (Sections~\ref{sec:definitions} and~\ref{sec:local}), among others.
+\item Proofs of two global laws and two families of loop equations
+  (Section~\ref{sec:global}, Theorems~\ref{thm:semicircle}, \ref{thm:mp},
+  \ref{thm:loop}, and \ref{thm:sd}).
+\item Proved implications in the local theory and an inventory of all 27 admissions across
+  the library (Section~\ref{sec:local}).
+\item Tests that the definitions match what RMT experts mean by them and are neither vacuous nor trivial (Section~\ref{sec:checking}).
+\end{itemize}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lr@{\qquad}lr}
+\toprule
+Lean files / lines & 52 / 23{,}813 & Definitions & 91 \\
+Theorems & 940 & Theorems in example files & 101 \\
+\quad proved from the standard axioms & 905 & Pull requests merged & 67 \\
+\quad admitted (\texttt{sorry}) & 27 & Days with commits & 9 \\
+\quad proved from an admitted statement & 8 & Review passes by other models & 11 \\
+\bottomrule
+\end{tabular}
+\caption{The library at its final commit. ``Standard axioms'' are \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}.}
+\label{tab:numbers}
+\end{table}
+
+\subsection*{Roles}
+I set the scope of the project, selected approximately a dozen books and classic published papers as the ground truth for what Dyson should match, reviewed and rewrote the definitions and theorem statements, and approved or rejected code. I made several choices about which conventions to use (there are several in RMT, such as what it means for a matrix to be Wigner versus generalized Wigner). For example, I chose a single variance convention, with the factor $1/\sqrt N$ in the theorems, and asked for the semicircle law under the Lindeberg
+condition, a weaker assumption than most RMT proofs require. The proof uses the row truncation argument of Section~\ref{sec:global}.
+I also requested and verified checks for vacuous hypotheses, in both directions. For example, I checked that I could construct explicit ensembles for which a certain law holds, and others for which it fails because the hypotheses are not fully satisfied.
+
+The actual proofs of major theorems were primarily written by Claude Fable 5.2, in Claude Code. Codex (different versions of Astra) and other model sessions helped me review the work for correctness and adherence to my blueprint. Finally, GPT-6.3 Astra
+contributed the \lean{Dyson.Core} entry point, the quantile grid, the density reduction,
+and the gap rescaling results. I subsequently verified that all statements and dependencies matched what I intended.
+
+\section{Definitions}\label{sec:definitions}
+
+\subsection{Ensembles are predicates on laws}
+I wanted to match the style that mathlib already uses for its probability theory definitions and results. Mathlib describes Gaussians in three layers: a parametrized measure \lean{gaussianReal m v}, a
+predicate on measures \lean{IsGaussian}, and a predicate on random variables
+\lean{HasGaussianLaw X P}. Dyson follows the same pattern. I first defined what it means for an ensemble to be Wigner with a prescribed variance profile, and then defined a Wigner matrix as one that has some such profile, with
+variance one off the diagonal.
+
+\begin{leancode}
+structure HasVarianceProfile (S : Matrix n n ℝ) (μ : Measure (Matrix n n ḵ)) : Prop where
+  isHermitian : ∀ᵐ A ∂μ, A.IsHermitian
+  iIndepFun : iIndepFun
+    (fun (p : {p : n × n // p.1 ≤ p.2}) (A : Matrix n n ḵ) ↦ A p.1.1 p.1.2) μ
+  memLp : ∀ i j, MemLp (fun A : Matrix n n ḵ ↦ A i j) 2 μ
+  integral_eq_zero : ∀ i j, ∫ A, A i j ∂μ = 0
+  integral_norm_sq : ∀ i j, ∫ A, ‖A i j‖ ^ 2 ∂μ = S i j
+
+def IsWigner (μ : Measure (Matrix n n ḵ)) : Prop :=
+  ∃ S : Matrix n n ℝ, HasVarianceProfile S μ ∧ ∀ i j, i ≠ j → S i j = 1
+
+structure HasWignerLaw (X : Ω → Matrix n n ḵ) (P : Measure Ω) : Prop where
+  protected aemeasurable : AEMeasurable X P
+  protected isWigner_map : IsWigner (P.map X)
+\end{leancode}
+
+Here $\Bbbk$ is $\R$ or $\C$ (\lean{RCLike}), so real symmetric and complex Hermitian matrices
+are handled simultaneously. This is convenient to use; most RMT books and papers prove results for $\R$ only and say that the results over $\C$ follow ``analogously.'' For a finite linearly ordered index type of size $N$,
+\lean{IsUniversalWigner} requires a variance profile with $\sum_j S_{ij}=N$ for every row.
+\lean{IsGeneralizedWigner} additionally requires $c\le S_{ij}\le C$ for all $i,j$, in line with \cite{EY}.
+Dividing the matrix by $\sqrt N$ scales $S$ to $S/N$ for $N>0$, recovering the
+normalization of \cite[Definition~2.1]{EY}.
+The GOE and GUE are defined entrywise as in \cite{AGZ}, and Dyson proves their invariance under orthogonal and
+unitary conjugation through characteristic functions.
+
+\subsection{Spectral measures}
+The spectral measure \lean{Matrix.spectralMeasure A} is the uniform measure on the roots of the
+characteristic polynomial, with multiplicity. For a
+Hermitian matrix, it is the empirical measure $L_A = N^{-1}\sum_k \delta_{\lambda_k}$ of the
+eigenvalues.
+
+\subsection{Reusing mathlib}
+I did not additionally define the Stieltjes transform. This is because mathlib's \lean{resolventTransform} is already
+$s_\mu(z) = \int (x-z)^{-1}\,\dd\mu(x)$, which suffices for my desired properties:
+inversion, uniqueness, and the continuity theorem \cite[Theorems~2.4.3, 2.4.4]{AGZ}. The
+semicircle distribution \lean{semicircle m v} copies the definition of \lean{gaussianReal},
+including the Dirac mass at variance zero. I placed the files roughly where mathlib would have put them
+(for example, \lean{Probability/Distributions/Semicircle.lean}), using mathlib's namespaces, naming conventions,
+and linters. Dyson is also released under the same license.
+
+I also proved the continuity theorem in a quantitative, deterministic form useful for the subsequent probabilistic
+arguments.
+
+\begin{proposition}\label{prop:criterion}
+There is a countable set $D$ in the upper half plane such that for every probability measure
+$\nu$ on $\R$, bounded continuous $f\colon\R\to\R$, and $\varepsilon>0$ there are a finite
+$F\subseteq D$ and $\delta>0$ with
+\[ \bigl(\forall z\in F,\ |s_\mu(z)-s_\nu(z)|<\delta\bigr) \ \Longrightarrow\quad
+   \Bigl| \int f\,\dd\mu - \int f\,\dd\nu \Bigr| < \varepsilon
+   \qquad\text{for every probability measure } \mu . \]
+\end{proposition}
+
+Convergence in probability then uses a finite union bound, and almost sure convergence employs a
+countable intersection, with no measurability assumed for the random measure. This basic pattern recurs throughout Dyson.
+
+\section{The global theory}\label{sec:global}
+
+Theorems~\ref{thm:semicircle}, \ref{thm:mp}, \ref{thm:loop}, and \ref{thm:sd} and Proposition~\ref{prop:sparse} are available
+through \lean{import Dyson.Core}. The build automatically checks every Dyson declaration visible
+through this import for dependence on axioms beyond the three in Table~\ref{tab:numbers}.
+
+\subsection{Wigner's semicircle law}
+A sequence of laws $\mu_N$ on $N\times N$ matrices $A$ satisfies the \emph{Lindeberg condition} if
+for every $\eta > 0$
+\[ \frac{1}{N^2} \sum_{i,j} \E_{\mu_N}\bigl[\, |A_{ij}|^2 ;\ |A_{ij}| \ge \eta\sqrt N \,\bigr]
+   \xrightarrow{N\to\infty} 0 . \]
+
+\begin{theorem}[Semicircle law]\label{thm:semicircle}
+Let $X_N$ be $N \times N$ random matrices over $\K \in \{\R, \C\}$ on one probability space,
+each with a Wigner law, whose laws satisfy the Lindeberg condition (without assuming anything about dependence across sizes). Then the empirical spectral
+measure of $X_N/\sqrt N$ converges weakly to the semicircle distribution $\rho_{sc}$ of density
+$\frac{1}{2\pi}\sqrt{(4-x^2)_+}$, almost surely, in probability, and in expectation.
+\end{theorem}
+
+The almost sure form reads as follows in Lean.
+
+\begin{leancode}
+theorem tendstoWeaklyAE_realSpectralMeasure_semicircle
+    (hX : ∀ N, HasWignerLaw (X N) P) (hL : LindebergCondition fun N ↦ P.map (X N)) :
+    TendstoWeaklyAE P
+      (fun (N : ℕ) ω ↦ ((((√(N : ℝ))⁻¹ : ℝ) : ḵ) • X N ω).realSpectralMeasure) atTop
+      (semicircle 0 1)
+\end{leancode}
+
+This follows the formulation of \cite[Theorem~2.9]{BS} with the diagonal convention above. It contains
+\cite[Theorem~2.4.2]{T} for identically distributed entries of finite variance (with a centered
+diagonal), and the law for the GOE and GUE; \cite[Theorem~2.1.1]{AGZ} is the statement in
+probability with all moments finite. The proof uses the Stieltjes transform. It primarily follows the textbook derivation, but departs from it in three ways that optimize the proof and make it shorter:
+\begin{enumerate}
+\item \emph{it does not need any concentration for the mean;}
+\item \emph{it can truncate a single row instead of the entire matrix;}
+\item \emph{it does not need moment bounds for concentration of measure results.}
+\end{enumerate}
+
+This serves as a microcosm of the entire Dyson project: every human-written proof published in a book or paper that I used is correct (at least in all relevant ways), but the proofs themselves can be simplified, shortened, and optimized in several ways.
+
+\begin{proposition}[The Lindeberg condition cannot be dropped]\label{prop:sparse}
+Let $A_N$ be the centered, normalized adjacency matrix of the Erd\H{o}s--R\'enyi graph with edge
+probability $p = 1/(N+2)$. Then $A_N$ has a Wigner law, and for $f(x) = \max(1 - 4|x|, 0)$,
+\[ \E \int f\,\dd L_{A_N/\sqrt N} \ \ge\ \tfrac{3}{10} \quad (N \ge 100),
+   \qquad \int f\,\dd\rho_{sc} \ \le\ \tfrac16 . \]
+Consequently, the spectral measures do not converge to $\rho_{sc}$ in any of the three modes, so the conclusion of Theorem~\ref{thm:semicircle} fails.
+\end{proposition}
+
+This is also an illustration of the types of checks I imposed on every major result, to ensure that the important theorems and propositions are meaningful (correctly stated, not always true, not always false).
+
+\subsection{The Marchenko--Pastur law}
+
+\begin{theorem}\label{thm:mp}
+Let $y > 0$ and $p_N/N \xrightarrow{N\to\infty} y$. Let $X_N$ be $p_N \times N$ random matrices over $\K$ on one
+probability space with independent, centered entries of variance one and fourth moments bounded
+by a constant. Then, almost surely, the empirical spectral measure of $N^{-1}X_NX_N^*$ converges
+weakly to the Marchenko--Pastur distribution of ratio $y$. For a sequence of laws, the
+convergence holds in expectation.
+\end{theorem}
+
+This is \cite[Theorem~3.10]{BS} under a stronger moment hypothesis, and covers real and complex
+Wishart matrices. The proof removes a row of $X$ and reuses the estimates of the Wigner proof.
+
+\subsection{Loop equations}
+For $N\ge 1$, $\beta>0$, and a potential $V$ with integrable weight, the $\beta$-ensemble
+has density proportional to
+$\prod_{i<j}|x_i-x_j|^\beta\exp(-\tfrac{\beta N}{2}\sum_i V(x_i))$ on $\R^N$, in
+the normalization of \cite{BMP}. Write $L_N=N^{-1}\sum_i\delta_{x_i}$ and set
+\[ f^{[1]}(u,v)=
+\begin{cases}
+  (f(u)-f(v))/(u-v), & u\ne v,\\
+  f'(u), & u=v.
+\end{cases} \]
+
+\begin{theorem}[First loop equation, \cite{BMP}]\label{thm:loop}
+Let $V$ be continuously differentiable with integrable weight, and $f$ bounded and continuously
+differentiable with bounded derivative, such that $V'f$ is integrable for the ensemble. Then
+\[ \E \int V' f\,\dd L_N = \E \iint f^{[1]}\,\dd L_N\,\dd L_N
+   + \Bigl(\frac{2}{\beta} - 1\Bigr)\frac1N\,\E\int f'\,\dd L_N . \]
+\end{theorem}
+
+For a bounded $C^1$ multiplier $\Phi$ with bounded first partial derivatives, inserting
+$\Phi$ in each expectation gives one additional term. Products of suitable linear
+statistics give the equations of every rank in moment and resolvent form
+\cite[Proposition~A.3]{BMP}. The statement agrees with
+\cite{BMP} and with \cite[Lemma~4.17]{G}, the latter after rewriting $V$ in its conventions (dividing it by 2). Two additional points became clear when I tried to formalize it. First, the integrability of $V'f$ does not follow from the growth of $V$ and has
+to be assumed separately. Second, the two halves of the interaction term need not be integrable separately, so the proof
+integrates the whole symmetrized vector field against a cutoff.
+
+\begin{theorem}[Schwinger--Dyson equations of the GUE]\label{thm:sd}
+Let $A$ be a GUE matrix of size $N$ with $\E|A_{ij}|^2=1$. For a finite set $S$ and
+nonnegative integers $k$ and $m_r$ ($r\in S$), omitting terms with $m_r=0$ in the last sum,
+\[
+\begin{aligned}
+\E\Bigl[\tr A^{k+1}\prod_{r\in S}\tr A^{m_r}\Bigr]
+ &= \sum_{l=0}^{k-1}\E\Bigl[\tr A^{l}\,\tr A^{k-1-l}\prod_{r\in S}\tr A^{m_r}\Bigr]\\
+ &\quad +\sum_{r\in S} m_r\,\E\Bigl[\tr A^{k+m_r-1}
+       \prod_{r'\in S\setminus\{r\}}\tr A^{m_{r'}}\Bigr].
+\end{aligned}
+\]
+\end{theorem}
+
+This is \cite[Lemma~2.1]{G} before centering. It is proved on the matrix, by Gaussian integration
+by parts on a separable Banach space, and does not use the joint law of the eigenvalues. It yields $\E\tr A^2 = N^2$, $\E(\tr A)^2 = N$, and
+$\E\tr A^4 = 2N^3 + N$.
+
+\subsection{Further proved results}
+Dyson also proves resolvent identities, the Ward identity, and the Schur complement formula; Weyl's inequality,
+the Hoffman--Wielandt inequality, and the rank inequality for spectral distribution functions; $\tr A^k$ as the sum of $k$-th powers of the roots of the
+characteristic polynomial; the Gaussian divisible ensemble
+$e^{-t/2}H_0 + \sqrt{1-e^{-t}}\,G$ as a semigroup of laws; correlation measures of a random
+configuration and of the eigenvalues; and others. With \lean{import Dyson}, I also obtained the positive semidefiniteness
+of the sine-kernel matrices.
+
+\section{The local theory}\label{sec:local}
+
+Dyson covers the more modern theory primarily through definitions, theorem statements, and conditional implications.
+Following \cite[Definition~6.4]{EY}, \emph{stochastic domination} $X \prec Y$ means that for all $\varepsilon, D > 0$ and
+all sufficiently large $N$, $\P(X_N(u) > N^\varepsilon Y_N(u)) \le N^{-D}$ uniformly in the parameter $u$. With the \emph{Green's function}
+$G(z) = (X_N/\sqrt N - z)^{-1}$ and $m = s_{\rho_{sc}}$, the entrywise and averaged local laws on
+the domain
+$S_\tau = \{E + i\eta : |E| \le \tau^{-1},\ N^{-1+\tau} \le \eta \le \tau^{-1}\}$ are the
+predicates
+\[ |G_{ij}(z) - \delta_{ij}m(z)| \prec \sqrt{\frac{\im m(z)}{N\eta}} + \frac{1}{N\eta},
+   \qquad \Bigl|\frac1N\tr G(z) - m(z)\Bigr| \prec \frac{1}{N\eta},
+   \qquad z \in S_\tau . \]
+Both predicates require probability laws. They can serve as hypotheses in a proof
+before the local law is proved for a given ensemble. The other hypotheses of each
+implication remain explicit. Table~\ref{tab:admitted} lists the admissions.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lcp{0.52\textwidth}@{}}
+\toprule
+File & Count & Admitted statements \\
+\midrule
+\lean{LocalLaw/Semicircle} & 4 & Entrywise and averaged local laws, for Wigner and for generalized
+  Wigner matrices with bounded moments \cite[Theorem~2.6]{BGK}, \cite[Theorem~6.7]{EY} \\
+\lean{LocalLaw/Delocalization} & 1 & A bound on the spectrum \\
+\lean{LocalLaw/Rigidity} & 4 & Density from the averaged law and a spectral bound for
+  Hermitian matrices, rigidity from density and absence of outliers, absence of outliers
+  for subexponential Wigner matrices, and generalized Wigner rigidity \cite[Theorem~11.5]{EY} \\
+\lean{Universality/Bulk} & 11 & Ten universality theorems \cite[Chapter~18]{EY}; the sine limit
+  for the GUE \\
+\lean{Universality/GaussianEigenvalues} & 2 & Joint eigenvalue laws of the GOE and GUE
+  \cite[Theorem~2.5.2]{AGZ} \\
+\lean{Analysis/Complex/Nevanlinna} & 5 & Integral representation, imaginary-part dichotomy, and Schwarz--Pick bound \cite{BH} \\
+\bottomrule
+\end{tabular}
+\caption{The 27 admitted statements. Each is a \texttt{theorem} whose proof is \texttt{sorry}.}
+\label{tab:admitted}
+\end{table}
+
+In the two results below, taken from \cite{B}, $X_N$ is a complex Hermitian matrix almost surely under
+its probability law. Eigenvalues refer to $X_N/\sqrt N$.
+
+\emph{Delocalization.} Assume the entrywise local law for every $\tau>0$. For every $\varepsilon>0$
+and every fixed bounded interval, with overwhelming probability, all unit eigenvectors
+with eigenvalue in that interval satisfy $\|u\|_\infty^2\le N^{-1+\varepsilon}$.
+
+\emph{Density.} Let $F_N$ and $F_{sc}$ be the empirical and semicircle distribution
+functions. Suppose that for every $\varepsilon,D>0$ there is an $N_0$ such that
+for all $N\ge N_0$ and all deterministic $x\in\R$,
+\[
+  \P\bigl(|F_N(x)-F_{sc}(x)|>N^{-1+\varepsilon}\bigr)\le N^{-D}.
+\]
+Then the same bound holds for the probability that \emph{some} interval has mass
+discrepancy greater than $N^{-1+\varepsilon}$, for all sufficiently large $N$.
+
+\section{Checking the definitions}\label{sec:checking}
+
+\subsection{Total functions and default values}
+A common source of errors and incomplete statements, which I noticed Fable 5.2 often overlooked and which I had to correct, is that functions in Lean are total. Thus, several operations in mathlib assign a value even when the intended analytic hypotheses
+fail. I list some examples of this in Table~\ref{tab:junk}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{p{0.30\textwidth}p{0.36\textwidth}p{0.25\textwidth}}
+\toprule
+Lean convention & Potential problem & Resolution \\
+\midrule
+The Bochner integral of a non-integrable function is $0$ &
+  A Cauchy tail with infinite second moment appears to contribute zero &
+  Use a nonnegative integral in $[0,\infty]$ \\
+$\mu(s)$ as a real number is $0$ when $\mu(s) = \infty$ &
+  Lebesgue measure has subexponential tails; a quantile of an infinite measure is $0$ &
+  Masses are compared before conversion \\
+$0^{-1}=0$ &
+  At a sample eigenvalue the terms with zero denominator vanish. The analytic pole remains. &
+  Work off the real axis \\
+For $\mu\ne0$, if $f$ fails a.e.\ measurability, \lean{Measure.map} returns a Dirac mass &
+  A proof relying on the image being $0$ fails &
+  Require a.e.\ measurability \\
+A negative real cast to $[0,\infty]$ is $0$ &
+  A moment bound holds with the bound $-1$ &
+  The bound has type $\R_{\ge 0}$ \\
+\bottomrule
+\end{tabular}
+\caption{Default values and the definitions they affected.}
+\label{tab:junk}
+\end{table}
+
+\subsection{Predicates that accepted the wrong object}
+Through review and rereading, I also found instances where predicates were poorly written and accepted inputs that should instead have been rejected. Here are some examples of this:
+
+\begin{itemize}
+    \item Initially, the averaged local law was stated through the spectral measure on $\R$; the diagonal matrix with entries $\sqrt N(\gamma_j + iN)$, where the $\gamma_j$ are the classical locations, satisfied it together with rigidity, although its spectrum eventually leaves every bounded set. This was wrong, and so the theorem is now properly stated with the resolvent.
+    \item For the spectral predicates based on small failure probabilities, the measure $e^{-N}\delta_0$ made every event sufficiently small, again not matching typical RMT conventions. These predicates now require probability laws.
+    \item Stated for generalized Wigner matrices in the sense of variances alone, the complex universality theorems would assert GUE statistics for real symmetric matrices; they now assume the nondegenerate covariance of \cite[Definition~2.1]{EY}.
+\end{itemize}
+
+\subsection{Tests}
+As mentioned before, I employed a general testing rule that required, for every major predicate, one concrete example that it accepts and one that it rejects. To show that the remaining hypotheses are necessary for major theorems to hold, I also showed that the conclusion may fail if a critical hypothesis is removed, even when
+the others are retained. For example, Proposition~\ref{prop:sparse} does this for Lindeberg.
+In Table~\ref{tab:tests} below, I record a subset of those tests.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lll}
+\toprule
+Predicate & Accepts & Rejects \\
+\midrule
+Local laws & (only the degenerate range $\tau > 1$) & the zero matrix, $0 < \tau \le 1$ \\
+Optimal density & classical locations; one outlier & zero matrix; mass $e^{-N}$ \\
+Rigidity, no outliers & classical locations & one outlier \\
+Bulk convergence & classical locations; one outlier & translated ramp \\
+Fixed, averaged energy & a law with itself & $0$ against $\sqrt N\cdot 1$ \\
+Fixed gap & $0$ against $1$ & two-level matrix with itself \\
+Averaged gap, classical & a law with itself & $0$ against the ramp \\
+Averaged gap, at eigenvalue & $0$ against the translated ramp & $0$ against the ramp \\
+\bottomrule
+\end{tabular}
+\caption{Proved tests. The ramp has normalized eigenvalues $j/N$; its translate adds $a \ge 2$.}
+\label{tab:tests}
+\end{table}
+
+\subsection{Mechanical checks and an external statement}
+
+In continuous integration, I use a script that asks Lean, for each theorem, whether an admitted statement or a
+non-standard axiom lies anywhere below it. A second script imports only
+\lean{Dyson.Core} and allows no exceptions, while a third restates six main theorems in full, so that
+none can be modified \emph{sub silentio}. The companion blueprint takes its ``proved'' marks and
+dependency arrows from the Lean terms.
+
+The lean-eval benchmark \cite{leaneval} contains a statement of the semicircle law written
+independently, with its own spectral measure, semicircle measure, and matrix. The library copies
+that statement unchanged and proves it by a dictionary of three lemmas.
+
+\subsection{Additional reviews}
+In addition to my own unassisted analyses, I employed eleven separate review passes by four models to ensure there were no errors in any of the statements or descriptions of the work done. They found statements stronger than their source (for example, a corollary of \cite{EY} with its
+quantifiers in the wrong order), four citations that named a neighboring formula instead of the correct one, and, more
+and more as the definitions settled, sentences in docstrings and in the blueprint that claimed more than the actual Lean statement beside them. The remedy I chose for the last kind was to turn those sentences into theorems of their own.
+
+\section{Related work}
+
+\emph{Sources.} Relative to \cite{AGZ} and \cite{T}, my library proves Wigner's theorem by the
+Stieltjes-transform route (\cite[\S2.4]{AGZ}, \cite[\S2.4]{T}) and the perturbation inequalities
+of \cite[\S1.3]{T}, and states the joint eigenvalue law of \cite[\S2.5]{AGZ}. Beyond the two books, it follows \cite{BS} for the Lindeberg form
+and for the Marchenko--Pastur law, which \cite{AGZ} leaves as an exercise; \cite{BMP,G} for loop
+equations; and \cite{EY,BGK,B,BH} for the local theory.
+
+\emph{Other formalizations.} Several other existing projects aim to formalize RMT results in Lean, but none of them adequately matches what I want from Dyson. 
+
+A Stanford student project \cite{SL} targets only the semicircle law in probability by the moment method. The \emph{rmt-foundations} library \cite{RMTF} develops
+Tracy--Widom distributions and Airy and Fredholm theory, with heavy use of AI agents. Jun Yin \cite{Yin} lists Lean
+verifications of eight research papers, among them the strong local law and rigidity for
+generalized Wigner matrices. 
+
+Additionally, on December 5, 2026, Google DeepMind released \emph{Formal Papers} \cite{FP}, a fully AI-generated repository that spans many fields and contains several hundred files on random matrices. These include a local semicircle law and bulk universality. However, its authors admit that they
+expect mistakes in the formalization, and, in any case, the files are neither human-reviewed nor built for compatibility with mathlib's conventions or reusability for future human-led, Lean-based work.
+
+Thus, while the absolute scale of those projects dwarfs Dyson in some ways, I believe none of the existing ones fills the specific niche that I built this library for.
+
+\section{Limitations and outlook}
+
+The local theory includes several conditional results. This is largely because mathlib currently lacks much of the background on stochastic differential equations required by the three-step method I would use to get from the global to the local scales (see \cite{B}). The main ensemble estimates therefore remain formally unproved here. Also, Dyson is
+pinned to one particular commit of mathlib, and mathlib will change as more mathematics is added to it (I do not actually expect this to be a big problem, but it might require a bit of upkeep).
+
+I plan to continue building on this library in the future, getting it to the point where my own work (on, for example, Sine-$\beta$ processes) can be formalized in it. A potential next step is to derive a local law predicate from an existing formalization. In the future, I may work on rigidity
+from optimal density and the absence of outliers, along with spectral bounds. Fluctuations of linear statistics \cite{J}, multi-cut $\beta$-ensembles \cite{BG},
+free probability \cite{NS}, regular graphs \cite{McK}, and many others are also longer-term targets.
+
+\begin{thebibliography}{99}\small
+\bibitem{AGZ} G.~W.~Anderson, A.~Guionnet, O.~Zeitouni, \emph{An Introduction to Random
+  Matrices}, Cambridge University Press, 2010.
+\bibitem{BS} Z.~Bai, J.~W.~Silverstein, \emph{Spectral Analysis of Large Dimensional Random
+  Matrices}, 2nd ed., Springer, 2010.
+\bibitem{BGK} F.~Benaych-Georges, A.~Knowles, \emph{Lectures on the local semicircle law for
+  Wigner matrices}, arXiv:1601.04055.
+\bibitem{BG} G.~Borot, A.~Guionnet, \emph{Asymptotic expansion of $\beta$ matrix models in the
+  multi-cut regime}, arXiv:1303.1045.
+\bibitem{B} P.~Bourgade, chapter draft on the local semicircle law, unpublished.
+\bibitem{BH} P.~Bourgade, J.~Huang, \emph{Loop equations characterize random matrix
+  statistics}, arXiv:2607.07617.
+\bibitem{BMP} P.~Bourgade, K.~Mody, M.~Pain, \emph{Optimal local law and central limit theorem
+  for $\beta$-ensembles}, Comm.\ Math.\ Phys.\ (2022); arXiv:2103.06841.
+\bibitem{EY} L.~Erd\H{o}s, H.-T.~Yau, \emph{A Dynamical Approach to Random Matrix Theory},
+  Courant Lecture Notes 28, American Mathematical Society, 2017.
+\bibitem{G} A.~Guionnet, \emph{Asymptotics of Random Matrices and Related Models: The Uses of
+  Dyson--Schwinger Equations}, CBMS Regional Conference Series 130, American Mathematical
+  Society, 2019.
+\bibitem{J} K.~Johansson, \emph{On fluctuations of eigenvalues of random Hermitian matrices},
+  Duke Math.\ J.\ 91 (1998), 151--204.
+\bibitem{McK} B.~D.~McKay, \emph{The expected eigenvalue distribution of a large regular
+  graph}, Linear Algebra Appl.\ 40 (1981), 203--216.
+\bibitem{NS} A.~Nica, R.~Speicher, \emph{Lectures on the Combinatorics of Free Probability},
+  Cambridge University Press, 2006.
+\bibitem{T} T.~Tao, \emph{Topics in Random Matrix Theory}, Graduate Studies in Mathematics 132,
+  American Mathematical Society, 2012.
+\bibitem{mathlib} The mathlib Community, \emph{The Lean mathematical library}, CPP 2020;
+  \url{https://github.com/leanprover-community/mathlib4}, commit \texttt{37d6c10}.
+\bibitem{leaneval} \emph{lean-eval}, problem \texttt{wigner\_semicircle},
+  \url{https://github.com/leanprover/lean-eval}.
+\bibitem{SL} H.~Jiang, R.~Oh, K.~Sun, and P.~Yoon, \emph{Formalizing Wigner's Semicircle
+  Law in Lean}, Stanford SURIM, 2025. Mentor F.~Rajasekaran. Project repository
+  \url{https://github.com/FredRaj3/SemicircleLaw}.
+\bibitem{RMTF} L.~Chen, \emph{rmt-foundations},
+  \url{https://github.com/chenle02/rmt-foundations-lean}.
+\bibitem{Yin} J.~Yin, \emph{Lean formalizations},
+  \url{https://sites.google.com/view/jun-yin/lean}.
+\bibitem{FP} Google DeepMind, \emph{Formal Papers},
+  \url{https://github.com/google-deepmind/formal-papers}.
+\end{thebibliography}
+
+\end{document}

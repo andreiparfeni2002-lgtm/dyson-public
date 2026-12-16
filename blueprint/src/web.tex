@@ -1,0 +1,25 @@
+% The web version of the blueprint, compiled by plasTeX.
+
+\documentclass{report}
+
+\usepackage{amssymb, amsthm, amsmath}
+\usepackage{hyperref}
+\usepackage[showmore, dep_graph]{blueprint}
+
+\input{macros/common}
+\input{macros/web}
+
+% The repository is private and the pages are not published. `\dochome` only has to be an address
+% that scripts/blueprint_site.py recognizes: it replaces each "Lean" link by the line of the
+% declaration in the source.
+\home{https://github.com/andreiparfeni2002-lgtm/dyson}
+\github{https://github.com/andreiparfeni2002-lgtm/dyson}
+\dochome{https://github.com/andreiparfeni2002-lgtm/dyson/blob/main/docs}
+
+\title{Dyson: random matrix theory in Lean (AI-written blueprint)}
+\author{Written by Claude and Codex. Reviewed and verified by Andrei Alexandru Parfeni.}
+
+\begin{document}
+\maketitle
+\input{content}
+\end{document}

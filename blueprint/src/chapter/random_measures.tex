@@ -1,0 +1,166 @@
+\chapter{Random measures}
+\label{chap:random_measures}
+
+The spectral measure of a random matrix is a random measure: a family of measures $\xi_\omega$
+indexed by the points of a probability space $(\Omega, P)$. This chapter says what it means for
+a sequence of random measures to converge weakly to a deterministic measure.
+
+\section{Three modes of convergence}
+
+In the three definitions, $\xi_i$ is a family of maps from $\Omega$ to the measures on a
+topological space, indexed along a filter, and $\nu$ is a measure. The measures $\xi_{i,\omega}$
+are plain measures: no measurability in $\omega$ and no normalization is built in, so that the
+definitions apply directly to $\omega \mapsto \mu_{A(\omega)}$.
+
+\begin{definition}[Almost sure weak convergence]
+\label{def:TendstoWeaklyAE}
+\lean{ProbabilityTheory.TendstoWeaklyAE}
+\leanok % sync
+$\xi_i \to \nu$ \emph{weakly, almost surely}, if for $P$-almost every $\omega$, for every bounded
+continuous $f$, $\int f \, \dd\xi_{i,\omega} \to \int f \, \dd\nu$. The null set does not depend
+on $f$.
+\end{definition}
+
+\begin{definition}[Weak convergence in probability]
+\label{def:TendstoWeaklyInProbability}
+\lean{ProbabilityTheory.TendstoWeaklyInProbability}
+\leanok % sync
+$\xi_i \to \nu$ \emph{weakly, in probability}, if for every bounded continuous $f$ the random
+variables $\omega \mapsto \int f \, \dd\xi_{i,\omega}$ converge to $\int f \, \dd\nu$ in
+probability.
+\end{definition}
+
+\begin{definition}[Weak convergence in expectation]
+\label{def:TendstoWeaklyInExpectation}
+\lean{ProbabilityTheory.TendstoWeaklyInExpectation}
+\leanok % sync
+$\xi_i \to \nu$ \emph{weakly, in expectation}, if for every bounded continuous $f$,
+$\E \int f \, \dd\xi_i \to \int f \, \dd\nu$.
+\end{definition}
+
+The integrals are Bochner integrals, which are $0$ when the integrand is not integrable. So the
+three predicates say what their names say only for finite measures, and the third only when the
+inner integral is measurable and integrable in $\omega$. The next definition packages this.
+
+\begin{definition}[Random probability measure]
+\label{def:IsRandomProbabilityMeasure}
+\lean{ProbabilityTheory.IsRandomProbabilityMeasure}
+\leanok % sync
+$\xi$ is a \emph{random probability measure} over $P$ if almost every $\xi_\omega$ is a
+probability measure and, for every bounded continuous $f$, $\omega \mapsto \int f \,
+\dd\xi_\omega$ is almost everywhere strongly measurable.
+\end{definition}
+
+The definition says nothing about $P$, and $P$ matters in the next statement.
+
+\begin{theorem}[Implications between the modes]
+\label{thm:modes_implications}
+\lean{ProbabilityTheory.TendstoWeaklyAE.tendstoWeaklyInProbability_of_isRandomProbabilityMeasure,
+  ProbabilityTheory.TendstoWeaklyInProbability.tendstoWeaklyInExpectation_of_isRandomProbabilityMeasure}
+\leanok % sync
+\uses{def:TendstoWeaklyAE, def:TendstoWeaklyInProbability, def:TendstoWeaklyInExpectation, def:IsRandomProbabilityMeasure} % sync
+Let $(\xi_i)_{i \in \N}$ be random probability measures over $P$. If $P$ is finite, almost sure
+weak convergence implies weak convergence in probability. If $P$ is a probability measure, weak
+convergence in probability implies weak convergence in expectation.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+For a finite measure, almost sure convergence of measurable functions implies convergence in
+measure. For the second, the random variables $\int f \, \dd\xi_i$ are bounded by $\sup |f|$,
+and a bounded random variable that is close to a constant with large probability has its mean
+close to that constant.
+\end{proof}
+
+Neither implication holds without the hypothesis on $P$; the library header gives examples.
+
+\begin{lemma}[Spectral measures are random probability measures]
+\label{lem:spectral_random_probability}
+\lean{ProbabilityTheory.isRandomProbabilityMeasure_realSpectralMeasure,
+  ProbabilityTheory.aestronglyMeasurable_integral_realSpectralMeasure}
+\leanok % sync
+\uses{def:realSpectralMeasure, def:IsRandomProbabilityMeasure} % sync
+Let $\mu$ be a measure on matrices of positive size over $\R$ or $\C$ that is carried by
+Hermitian matrices. For every real $c$, the map $A \mapsto \mu_{cA}$ is a random probability
+measure over $\mu$. More generally the integral of a continuous function against $\mu_{cA}$ is
+almost everywhere strongly measurable in $A$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:realSpectralMeasure_eq, lem:moments_traces, def:empirical} % sync
+For Hermitian $A$ the spectral measure is a probability measure
+(Lemma~\ref{lem:realSpectralMeasure_eq}). Integrals of polynomials against it are normalized
+traces of powers (Lemma~\ref{lem:moments_traces}), which are measurable in $A$, and the
+integral of a continuous function is a limit of these by the Weierstrass theorem, the
+eigenvalues of a given matrix lying in a compact interval.
+\end{proof}
+
+\section{Criteria through the Stieltjes transform}
+
+In this section the random measures are on $\R$ and are indexed by $\N$; they are assumed to be
+probability measures almost surely, for large indices. The limit $\nu$ is a probability measure.
+
+\begin{theorem}[Almost sure criterion]
+\label{thm:ae_criterion}
+\lean{ProbabilityTheory.tendstoWeaklyAE_of_forall_ae_tendsto_resolventTransform}
+\leanok % sync
+\uses{def:TendstoWeaklyAE} % sync
+If for every $z$ in the upper half plane, almost surely $s_{\xi_i}(z) \to s_\nu(z)$, then
+$\xi_i \to \nu$ weakly, almost surely. The null set in the hypothesis may depend on $z$.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{thm:stieltjes_continuity_quant} % sync
+Let $D$ be the countable set of Theorem~\ref{thm:stieltjes_continuity_quant}. Outside a null set
+the transforms converge at every point of $D$, and that theorem then gives the convergence of
+$\int f \, \dd\xi_i$ for every bounded continuous $f$ at once.
+\end{proof}
+
+\begin{theorem}[Criterion in probability]
+\label{thm:probability_criterion}
+\lean{ProbabilityTheory.tendstoWeaklyInProbability_of_forall_tendstoInMeasure_resolventTransform}
+\leanok % sync
+\uses{def:TendstoWeaklyInProbability} % sync
+If for every $z$ in the upper half plane $s_{\xi_i}(z) \to s_\nu(z)$ in probability, then
+$\xi_i \to \nu$ weakly, in probability. For sequences of random probability measures see
+\cite{AGZ}, Theorem~2.4.4~(c).
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{thm:stieltjes_continuity_quant} % sync
+By Theorem~\ref{thm:stieltjes_continuity_quant}, for a given $f$ and $\delta$ the event
+$\bigl| \int f \, \dd\xi_i - \int f \, \dd\nu \bigr| \ge \delta$ is contained in the union of
+finitely many events $|s_{\xi_i}(z) - s_\nu(z)| \ge \eta$.
+\end{proof}
+
+\begin{theorem}[Criterion in expectation]
+\label{thm:expectation_criterion}
+\lean{ProbabilityTheory.tendsto_integral_integral_of_tendsto_integral_norm_resolventTransform_sub}
+\leanok % sync
+Let $\xi_N$ be a random measure over a probability space $(\Omega_N, P_N)$ for each $N$, with
+the test integrals and the Stieltjes transforms measurable. If
+$\E_N |s_{\xi_N}(z) - s_\nu(z)| \to 0$ for every $z$ in the upper half plane, then
+$\E_N \int f \, \dd\xi_N \to \int f \, \dd\nu$ for every bounded continuous $f$.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{lem:stieltjes_bounds, thm:stieltjes_continuity_quant} % sync
+By Theorem~\ref{thm:stieltjes_continuity_quant} the test integral is within $\delta$ of its
+limit outside finitely many events $|s_{\xi_N}(z) - s_\nu(z)| \ge \eta$, whose probabilities tend
+to $0$ by Markov's inequality; on these events the test integrals are bounded by $\sup |f|$.
+\end{proof}
+
+This form, with a probability space for each $N$, is the one used for laws of matrices of
+growing size with no coupling between sizes.
+
+\begin{lemma}[Almost sure convergence from fourth moments]
+\label{lem:borel_cantelli_fourth}
+\lean{ProbabilityTheory.ae_tendsto_of_integral_norm_sub_integral_pow_four_le}
+\leanok % sync
+Let $Y_N$ be complex random variables on a probability space with
+$\E |Y_N - \E Y_N|^4 \le a_N$ for large $N$, $\sum_N a_N < \infty$, and $\E Y_N \to L$. Then
+$Y_N \to L$ almost surely.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+Markov's inequality for the fourth power and the Borel--Cantelli lemma.
+\end{proof}

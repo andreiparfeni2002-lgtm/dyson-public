@@ -1,0 +1,182 @@
+\chapter{Gaussian integration by parts and the GUE}
+\label{chap:gue}
+
+The Schwinger--Dyson equations of the GUE are what Gaussian integration by parts gives for
+traces of powers of the matrix. For functions of the eigenvalues they are the loop equations of
+Chapter~\ref{chap:beta} at $\beta = 2$, but only through the joint law of the eigenvalues
+(Theorem~\ref{thm:gaussian_eigenvalues}), which is not proved. This chapter proves them for the
+matrix, from the independence and the Gaussian law of its entries.
+
+\section{Integration by parts for a Gaussian measure}
+
+\begin{theorem}[Gaussian integration by parts]
+\label{thm:gaussian_ibp}
+\lean{ProbabilityTheory.IsGaussian.integral_bilin_eq_integral_integral_fderiv,
+  ProbabilityTheory.IsGaussian.integral_bilin_eq_integral_integral_fderiv_of_hasTemperateGrowth}
+\leanok % sync
+Let $\mu$ be a centred Gaussian measure on a separable Banach space $E$, $B : E \times G \to H$
+a continuous bilinear map into a Banach space, and $F : E \to G$ continuously differentiable
+with $\| F'(x) \| \le C (1 + \|x\|)^k$. Then
+\[ \int B\bigl( x, F(x) \bigr) \, \mu(\dd x)
+   = \iint B\bigl( y, F'(x) \, y \bigr) \, \mu(\dd y) \, \mu(\dd x). \]
+The same holds for $F$ of temperate growth.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+The measure $\mu \otimes \mu$ is invariant under the rotations
+$(x, y) \mapsto (\cos\theta \, x + \sin\theta \, y, \, -\sin\theta \, x + \cos\theta \, y)$,
+which is in mathlib. So
+$\theta \mapsto \iint B\bigl( -\sin\theta \, x + \cos\theta \, y, \,
+F(\cos\theta \, x + \sin\theta \, y) \bigr)$ is constant. Its derivative at $0$ is
+$-\iint B(x, F(x)) + \iint B(y, F'(x) y)$. Differentiation under the integral is justified by
+Fernique's theorem, which gives all moments of $\|x\|$.
+\end{proof}
+
+The statement has an independent copy $y$ in place of a covariance operator. No covariance, no
+Cameron--Martin space and no coordinates are needed, and the covariance is whatever the inner
+integral over $y$ turns out to be.
+
+\begin{lemma}[Hermitian ensembles with Gaussian entries]
+\label{lem:hermitian_gaussian}
+\lean{ProbabilityTheory.isGaussian_hermitianEnsemble, ProbabilityTheory.isGaussian_pi}
+\leanok % sync
+\uses{def:hermitianEnsemble} % sync
+A finite product of Gaussian measures is Gaussian. A Hermitian ensemble
+(Definition~\ref{def:hermitianEnsemble}) whose entry laws are Gaussian is a Gaussian measure on
+the space of matrices; in particular the GOE and the GUE are.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+The ensemble is the image of a product of Gaussian measures under the continuous real linear
+map $H$.
+\end{proof}
+
+\section{The covariance of the GUE}
+
+In this section $A$ and $B$ have the law of the GUE of size $N$
+(Definition~\ref{def:gaussianEnsembles}), whose entries have variance $1$, and $\tr$ is the
+trace, not normalized.
+
+\begin{lemma}[Covariance of the entries]
+\label{lem:gue_covariance}
+\lean{ProbabilityTheory.integral_apply_mul_apply_gaussianUnitaryEnsemble}
+\leanok % sync
+\uses{def:gaussianEnsembles} % sync
+$\E [ A_{ij} A_{kl} ] = 1$ if $i = l$ and $j = k$, and $0$ otherwise.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:hermitianEnsemble, lem:hermitianEnsemble_profile, def:stdComplexGaussian} % sync
+Distinct entries on and above the diagonal are independent and centred, $A_{ji} =
+\overline{A_{ij}}$, and for a standard complex Gaussian $\E z^2 = 0$ and $\E |z|^2 = 1$.
+\end{proof}
+
+\begin{lemma}[Contractions]
+\label{lem:gue_contractions}
+\lean{ProbabilityTheory.integral_trace_mul_smul_gaussianUnitaryEnsemble,
+  ProbabilityTheory.integral_mul_mul_apply_gaussianUnitaryEnsemble,
+  ProbabilityTheory.integral_trace_mul_mul_mul_gaussianUnitaryEnsemble}
+\leanok % sync
+\uses{def:gaussianEnsembles} % sync
+For complex matrices $M$, $M'$ and a complex linear map $T$ on matrices,
+\[ \E [ \tr(B M) \, T(B) ] = T(M), \qquad \E [ B M B ] = \tr(M) \cdot 1, \qquad
+   \E [ \tr(B M B M') ] = \tr M \, \tr M' . \]
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:hermitianEnsemble, def:stdComplexGaussian, lem:gue_covariance} % sync
+Expand in the entries and use Lemma~\ref{lem:gue_covariance}.
+\end{proof}
+
+\begin{theorem}[Integration by parts for the GUE]
+\label{thm:gue_stein}
+\lean{ProbabilityTheory.integral_trace_mul_smul_eq_integral_fderiv_gaussianUnitaryEnsemble,
+  ProbabilityTheory.integral_apply_smul_gaussianUnitaryEnsemble}
+\leanok % sync
+\uses{def:gaussianEnsembles} % sync
+Let $F$ be a function on complex $N \times N$ matrices with values in a complex Banach space,
+complex differentiable and of temperate growth. For every matrix $M$,
+\[ \E [ \tr(A M) \, F(A) ] = \E [ F'(A) \, M ], \qquad\text{in particular}\qquad
+   \E [ A_{ij} F(A) ] = \E [ F'(A) \, E_{ji} ], \]
+where $E_{ji}$ is the matrix unit: the right side is the mean of the partial derivative of $F$
+in the entry $(j, i)$.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:hermitianEnsemble, lem:hermitianEnsemble_profile, def:stdComplexGaussian, thm:gaussian_ibp, lem:hermitian_gaussian, lem:gue_contractions} % sync
+Theorem~\ref{thm:gaussian_ibp} with $B(A, v) = \tr(A M) \, v$ gives
+$\E[\tr(AM) F(A)] = \E_A \E_B [ \tr(B M) \, F'(A) B ]$, and the inner mean is $F'(A) M$ by the
+first contraction, $F'(A)$ being complex linear.
+\end{proof}
+
+Only complex differentiable $F$ are treated: for these the derivative in the direction $E_{ji}$,
+which is not Hermitian, is defined. Derivatives of functions of a matrix need a norm on
+matrices; the Lean statements use the operator norm, opened locally. The contractions and the
+equations for traces mention no norm.
+
+\section{The Schwinger--Dyson equations}
+
+\begin{theorem}[Schwinger--Dyson equation with a multiplier]
+\label{thm:sd_multiplier}
+\lean{ProbabilityTheory.integral_trace_pow_succ_mul_gaussianUnitaryEnsemble}
+\leanok % sync
+\uses{def:gaussianEnsembles} % sync
+Let $\Phi$ be a complex function on complex $N \times N$ matrices, complex differentiable and
+of temperate growth. For every $k \in \N$,
+\[ \E [ \tr A^{k+1} \, \Phi(A) ] = \sum_{l=0}^{k-1} \E [ \tr A^l \, \tr A^{k-1-l} \, \Phi(A) ]
+   + \E [ \Phi'(A) \, A^k ] . \]
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:hermitianEnsemble, lem:hermitianEnsemble_profile, def:stdComplexGaussian, thm:gaussian_ibp, lem:hermitian_gaussian, lem:gue_contractions} % sync
+Theorem~\ref{thm:gaussian_ibp} with $B(A, X) = \tr(A X)$ and $F(A) = \Phi(A) A^k$. The
+derivative of $F$ at $A$ in the direction $B$ is
+$(\Phi'(A) B) A^k + \Phi(A) \sum_{l<k} A^l B A^{k-1-l}$, and by the contractions
+$\E_B [ \tr(B A^l B A^{k-1-l}) ] = \tr A^l \, \tr A^{k-1-l}$ and
+$\E_B [ \tr(B A^k) \, \Phi'(A) B ] = \Phi'(A) A^k$.
+\end{proof}
+
+\begin{theorem}[Schwinger--Dyson equations for traces of powers]
+\label{thm:sd_traces}
+\lean{ProbabilityTheory.integral_trace_pow_succ_mul_prod_gaussianUnitaryEnsemble}
+\leanok % sync
+\uses{def:gaussianEnsembles} % sync
+For $k \in \N$ and finitely many exponents $m_r \in \N$, $r \in S$,
+\[ \E \Bigl[ \tr A^{k+1} \prod_{r \in S} \tr A^{m_r} \Bigr]
+   = \sum_{l=0}^{k-1} \E \Bigl[ \tr A^l \, \tr A^{k-1-l} \prod_{r \in S} \tr A^{m_r} \Bigr]
+   + \sum_{r \in S} m_r \, \E \Bigl[ \tr A^{k + m_r - 1} \prod_{r' \ne r} \tr A^{m_{r'}} \Bigr]. \]
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{def:hermitianEnsemble, def:stdComplexGaussian, lem:hermitian_gaussian, thm:sd_multiplier} % sync
+Apply Theorem~\ref{thm:sd_multiplier} with $\Phi(A) = \prod_r \tr A^{m_r}$.
+Differentiating $\tr A^m$ along $A^k$ gives $m \tr A^{k+m-1}$.
+\end{proof}
+
+Guionnet \cite{Gui}, Lemma~2.1, uses $A/\sqrt N$ and centres the additional traces.
+Equation (2.6) is the integration by parts identity in that normalization.
+Here $\tr A^0=N$, so induction on total degree determines every mixed trace moment.
+In eigenvalue coordinates this is the $\beta=2$ loop equation with polynomial tests.
+Theorem~\ref{thm:loop_multiplier} requires bounded tests and multipliers, so it does not
+directly cover these polynomials. The GOE covariance has an extra term and its equations
+are not stated here.
+
+\begin{corollary}[Known values]
+\label{cor:sd_values}
+\lean{ProbabilityTheory.integral_trace_gaussianUnitaryEnsemble,
+  ProbabilityTheory.integral_trace_sq_gaussianUnitaryEnsemble,
+  ProbabilityTheory.integral_trace_mul_trace_gaussianUnitaryEnsemble,
+  ProbabilityTheory.integral_trace_pow_four_gaussianUnitaryEnsemble}
+\leanok % sync
+\uses{def:gaussianEnsembles} % sync
+$\E \tr A = 0$, $\E \tr A^2 = N^2$, $\E (\tr A)^2 = N$ and $\E \tr A^4 = 2 N^3 + N$.
+\end{corollary}
+\begin{proof}
+\leanok % sync
+\uses{def:hermitianEnsemble, def:stdComplexGaussian, thm:sd_traces} % sync
+Each is read off Theorem~\ref{thm:sd_traces}. For the last,
+$\E \tr A^4 = 2 N \, \E \tr A^2 + \E (\tr A)^2$.
+\end{proof}
+
+The value $2N^3 + N$ is the count of pairings of four points by genus: two planar and one of
+genus one.

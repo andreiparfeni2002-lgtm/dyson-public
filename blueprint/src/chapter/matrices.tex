@@ -1,0 +1,485 @@
+\chapter{Matrices}
+\label{chap:matrices}
+
+This chapter is linear algebra: the spectral measure of a matrix, its ordered eigenvalues, the
+resolvent, and how these move when the matrix is perturbed. Nothing here is random. Matrices are
+indexed by a finite type $n$ of cardinality $N$.
+
+\section{The spectral measure}
+
+\begin{definition}[Spectral measure]
+\label{def:spectralMeasure}
+\lean{Matrix.spectralMeasure}
+\leanok % sync
+The \emph{spectral measure} of a square matrix $A$ over a field $K$ is the measure on $K$
+\[ \mu_A = \frac{1}{N} \sum_{\lambda} \delta_\lambda, \]
+the sum being over the roots in $K$ of the characteristic polynomial of $A$, with multiplicity.
+\end{definition}
+
+The definition is through the characteristic polynomial and not through an enumeration of
+eigenvalues, so that it is a function of the matrix alone: a random matrix then has a random
+spectral measure with no proof of hermiticity attached to each sample. Over an algebraically
+closed field $\mu_A$ is a probability measure when $N > 0$. In general it only sees the
+eigenvalues that lie in $K$, its mass is at most $1$, and it is $0$ for a $0 \times 0$ matrix.
+
+\begin{definition}[Real spectral measure]
+\label{def:realSpectralMeasure}
+\lean{Matrix.realSpectralMeasure}
+\leanok % sync
+\uses{def:spectralMeasure} % sync
+For a square matrix $A$ over $\R$ or $\C$, the \emph{real spectral measure} of $A$ is the image
+of $\mu_A$ under the real part. It is a measure on $\R$, also written $\mu_A$ below.
+\end{definition}
+
+For a matrix that is not Hermitian this is the distribution of the real parts of the eigenvalues
+in the field of scalars, a convention with no spectral meaning.
+
+\begin{lemma}[Spectral measure of a Hermitian matrix]
+\label{lem:realSpectralMeasure_eq}
+\lean{Matrix.IsHermitian.realSpectralMeasure_eq, Matrix.IsHermitian.integral_realSpectralMeasure}
+\leanok % sync
+\uses{def:realSpectralMeasure, def:empirical} % sync
+For a Hermitian matrix $A$ with eigenvalues $\lambda_i$ (mathlib's
+\code{Matrix.IsHermitian.eigenvalues}), $\mu_A$ is the empirical measure of the $\lambda_i$. So
+$\int f \, \dd\mu_A = N^{-1} \sum_i f(\lambda_i)$ for every $f$, and $\mu_A$ is a probability
+measure when $N > 0$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:spectralMeasure, lem:integral_empirical, lem:empirical_map} % sync
+The characteristic polynomial of a Hermitian matrix is $\prod_i (X - \lambda_i)$, by the
+spectral theorem.
+\end{proof}
+
+\begin{lemma}[Moments are traces]
+\label{lem:moments_traces}
+\lean{Matrix.IsHermitian.integral_pow_realSpectralMeasure}
+\leanok % sync
+\uses{def:realSpectralMeasure} % sync
+For a Hermitian matrix $A$ and a natural number $k$,
+$\int x^k \, \mu_A(\dd x) = N^{-1} \re \operatorname{tr} A^k$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:realSpectralMeasure_eq} % sync
+$\operatorname{tr} A^k = \sum_i \lambda_i^k$ by the spectral theorem, and
+Lemma~\ref{lem:realSpectralMeasure_eq}.
+\end{proof}
+
+\begin{lemma}[The trace of a power]
+\label{lem:trace_pow_roots}
+\lean{Matrix.trace_pow_eq_sum_roots_charpoly, LinearMap.trace_pow_eq_sum_roots_charpoly,
+  LinearMap.trace_pow_restrict_maxGenEigenspace}
+\leanok % sync
+Let $A$ be a square matrix over an algebraically closed field and $\lambda_1, \dots, \lambda_N$
+the roots of its characteristic polynomial, with multiplicity. Then
+$\operatorname{tr} A^k = \sum_i \lambda_i^k$ for every natural number $k$. The same holds for an
+endomorphism of a finite-dimensional vector space.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+The space is the direct sum of the generalized eigenspaces $E_\mu$ of the endomorphism $f$, and
+each is stable under $f$, so the trace of $f^k$ is the sum of the traces of its restrictions.
+On $E_\mu$ the endomorphism $f - \mu$ is nilpotent, and for $g$ commuting with $f$ the trace of
+$g f$ on $E_\mu$ is $\mu$ times the trace of $g$; by induction the trace of $f^k$ on $E_\mu$ is
+$\mu^k \dim E_\mu$. The dimension of $E_\mu$ is the multiplicity of $\mu$ as a root of the
+characteristic polynomial. (The usual proof is by triangular form, which mathlib does not have
+at the pinned commit.)
+\end{proof}
+
+\begin{theorem}[Moments of a general complex matrix]
+\label{thm:moments_complex}
+\lean{Matrix.integral_pow_spectralMeasure}
+\leanok % sync
+\uses{def:spectralMeasure} % sync
+For every square complex matrix $A$ and natural number $k$,
+$\int x^k \, \mu^{\C}_A(\dd x) = N^{-1} \operatorname{tr} A^k$, where $\mu^{\C}_A$ is the spectral
+measure of Definition~\ref{def:spectralMeasure}, a measure on $\C$, and not its image on $\R$.
+\end{theorem}
+
+\begin{proof}
+\leanok % sync
+\uses{lem:trace_pow_roots} % sync
+By Lemma~\ref{lem:trace_pow_roots}, the integral against the spectral measure being the average
+over the roots of the characteristic polynomial.
+\end{proof}
+
+The two differ: for the $1 \times 1$ matrix $A = (i)$ and $k = 1$ the integral is $i$ against
+the first and $0$ against the second.
+
+\section{Ordered eigenvalues}
+
+\begin{definition}[Ordered eigenvalues]
+\label{def:orderedEigenvalues}
+\lean{Matrix.orderedEigenvalues}
+\leanok % sync
+\uses{def:realSpectralMeasure, def:quantile} % sync
+For an $N \times N$ matrix $A$ over $\R$ or $\C$ indexed by $\{0, \dots, N-1\}$, and $k < N$,
+\[ \lambda_k(A) = Q_{\mu_A}\bigl( (k+1)/N \bigr), \]
+the quantile of the real spectral measure at level $(k+1)/N$.
+\end{definition}
+
+\begin{lemma}[Ordered eigenvalues of a Hermitian matrix]
+\label{lem:orderedEigenvalues}
+\lean{Matrix.IsHermitian.monotone_orderedEigenvalues,
+  Matrix.IsHermitian.empirical_orderedEigenvalues, Matrix.IsHermitian.orderedEigenvalues_le_iff}
+\leanok % sync
+\uses{def:realSpectralMeasure, def:orderedEigenvalues, def:empirical} % sync
+For a Hermitian matrix $A$, the family $\lambda_0(A) \le \dots \le \lambda_{N-1}(A)$ is
+nondecreasing and its empirical measure is $\mu_A$: it lists the eigenvalues of $A$ with
+multiplicity. Moreover $\lambda_k(A) \le y$ if and only if at least $k+1$ eigenvalues are at
+most $y$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:realSpectralMeasure_eq, lem:empirical_map, def:quantile, lem:quantile_empirical} % sync
+By Lemma~\ref{lem:realSpectralMeasure_eq}, $\mu_A$ is an empirical measure, and the quantiles
+of an empirical measure at the levels $(k+1)/N$ list its points in increasing order
+(Lemma~\ref{lem:quantile_empirical}).
+\end{proof}
+
+For a matrix that is not Hermitian the vector is a convention. Over $\R$ the spectral measure
+can have mass less than $1$, and the vector then lists the real eigenvalues and is completed by
+$0$.
+
+\begin{lemma}[Diagonal matrices with real entries]
+\label{lem:diagonal_real}
+\lean{Matrix.realSpectralMeasure_diagonal_ofReal, Matrix.orderedEigenvalues_diagonal_of_monotone}
+\leanok % sync
+\uses{def:realSpectralMeasure, def:orderedEigenvalues, def:empirical} % sync
+The real spectral measure of a diagonal matrix with real entries $d_i$ is the empirical measure
+of the $d_i$. If the matrix is indexed by $\{0, \dots, N-1\}$ and
+$d_0 \le \dots \le d_{N-1}$, then $\lambda_k = d_k$ for every $k < N$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:spectralMeasure, lem:empirical_map, def:quantile, lem:quantile_empirical} % sync
+The characteristic polynomial of the matrix is $\prod_i (t - d_i)$, and the quantiles of an
+empirical measure at the levels $(k+1)/N$ list its points in increasing order
+(Lemma~\ref{lem:quantile_empirical}).
+\end{proof}
+
+\section{The resolvent}
+
+\begin{definition}[Resolvent]
+\label{def:greenFunction}
+\lean{Matrix.greenFunction}
+\leanok % sync
+The \emph{resolvent}, or \emph{Green function}, of a square complex matrix $A$ at $z \in \C$ is
+$G(z) = (A - z)^{-1}$. Where $A - z$ is not invertible it is the zero matrix.
+\end{definition}
+
+The sign is that of random matrix theory; mathlib's \code{resolvent} is $(z - A)^{-1}$.
+Throughout, $A$ is Hermitian and $\im z \ne 0$, so that $A - z$ is invertible.
+
+\begin{lemma}[Resolvent identities]
+\label{lem:resolvent_identities}
+\lean{Matrix.IsHermitian.greenFunction_sub_greenFunction,
+  Matrix.IsHermitian.greenFunction_sub_greenFunction_of_isHermitian}
+\leanok % sync
+\uses{def:greenFunction} % sync
+For Hermitian $A$, $B$ and $z$, $w$ off the real axis,
+\[ G_A(z) - G_A(w) = (z - w) \, G_A(z) G_A(w), \qquad
+   G_A(z) - G_B(z) = G_A(z) (B - A) G_B(z). \]
+\end{lemma}
+\begin{proof}
+\leanok % sync
+Multiply by $A - z$ on the left and by $A - w$, respectively $B - z$, on the right.
+\end{proof}
+
+\begin{lemma}[Trace of the resolvent]
+\label{lem:trace_resolvent}
+\lean{Matrix.IsHermitian.resolventTransform_realSpectralMeasure_eq_trace_greenFunction}
+\leanok % sync
+\uses{def:realSpectralMeasure, def:greenFunction} % sync
+For Hermitian $A$ and $\im z \ne 0$, the Stieltjes transform of $\mu_A$ is
+$N^{-1} \operatorname{tr} G(z)$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:realSpectralMeasure_eq, def:empirical, lem:stieltjes_empirical} % sync
+In an eigenbasis of $A$, the resolvent has diagonal entries $(\lambda_i - z)^{-1}$.
+Apply Lemma~\ref{lem:stieltjes_empirical}.
+\end{proof}
+
+\begin{lemma}[Ward identity and bounds]
+\label{lem:ward}
+\lean{Matrix.IsHermitian.sum_normSq_greenFunction_apply,
+  Matrix.IsHermitian.norm_greenFunction_apply_le, Matrix.IsHermitian.l2_opNorm_greenFunction_le}
+\leanok % sync
+\uses{def:greenFunction} % sync
+For Hermitian $A$ and $\im z \ne 0$,
+\[ \sum_j |G_{ij}(z)|^2 = \frac{\im G_{ii}(z)}{\im z}, \qquad
+   |G_{ij}(z)| \le \frac{1}{|\im z|}, \qquad \| G(z) \| \le \frac{1}{|\im z|}, \]
+where the last norm is the operator norm. For real symmetric matrices, \cite{Bou}, Lemma~2.2,
+gives the Ward identity (2.6) and the entry bound (2.5).
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:resolvent_identities} % sync
+$G(z)^* = G(\bar z)$, so the sum is the $(i,i)$ entry of $G(z) G(\bar z)$, which is
+$(G(z) - G(\bar z))_{ii} / (z - \bar z)$ by the first resolvent identity. The bounds follow from
+the expression of $G$ in the eigenbasis.
+\end{proof}
+
+\begin{definition}[Schur form]
+\label{def:schurForm}
+\lean{Matrix.schurForm}
+\leanok % sync
+\uses{def:greenFunction} % sync
+For a square complex matrix $A$, $z \in \C$ and an index $i$, let $G^{(i)}$ be the resolvent of
+the minor of $A$ obtained by removing row and column $i$. The \emph{Schur form} is
+\[ q_i(z) = \sum_{k, l \ne i} A_{ik} \, G^{(i)}_{kl}(z) \, A_{li}. \]
+\end{definition}
+
+\begin{theorem}[Schur complement formula]
+\label{thm:schur}
+\lean{Matrix.IsHermitian.greenFunction_apply_self}
+\leanok % sync
+\uses{def:greenFunction} % sync
+For Hermitian $A$ and $\im z \ne 0$,
+\[ G_{ii}(z) = \frac{1}{A_{ii} - z - q_i(z)}. \]
+For real symmetric matrices see \cite{Bou}, Lemma~2.4, (2.15).
+\end{theorem}
+\begin{proof}
+\leanok % sync
+Write $A - z$ in blocks with respect to the index $i$ and the others, and invert by blocks: the
+minor of $A - z$ is invertible because the minor of $A$ is Hermitian.
+\end{proof}
+
+\begin{lemma}[Removing a row and a column]
+\label{lem:minor_trace}
+\lean{Matrix.IsHermitian.norm_trace_greenFunction_sub_trace_submatrix_le}
+\leanok % sync
+\uses{def:greenFunction} % sync
+For Hermitian $A$ and $\im z \ne 0$,
+$\bigl| \operatorname{tr} G(z) - \operatorname{tr} G^{(i)}(z) \bigr| \le |\im z|^{-1}$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:ward} % sync
+For $j, k \ne i$, $G_{jk} = G^{(i)}_{jk} + G_{ji} G_{ik} / G_{ii}$. Summing over $j = k$, the
+difference of the traces is $G_{ii}^{-1} \sum_{j} G_{ji} G_{ij}$. By the Cauchy--Schwarz
+inequality and the Ward identity for the row and for the column of index $i$, the sum is at
+most $\im G_{ii} / \im z$ in absolute value, and $|\im G_{ii}| \le |G_{ii}|$.
+\end{proof}
+
+This lemma stands in for the interlacing of eigenvalues, which mathlib does not have.
+
+\begin{theorem}[The self-consistent equation, before any probability]
+\label{thm:self_consistent_deterministic}
+\lean{Matrix.IsHermitian.trace_greenFunction_sq_add}
+\leanok % sync
+\uses{def:greenFunction, def:schurForm} % sync
+For a Hermitian matrix $A$ of size $N > 0$ and $\im z \ne 0$, let $s = N^{-1} \operatorname{tr}
+G(z)$. Then
+\[ s^2 + z s + 1 = - \frac{1}{N} \sum_i \bigl( q_i(z) - s - A_{ii} \bigr) G_{ii}(z). \]
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{lem:ward, thm:schur} % sync
+By Theorem~\ref{thm:schur}, $G_{ii} (A_{ii} - z - q_i) = 1$, that is,
+$1 + z G_{ii} + s G_{ii} = -(q_i - s - A_{ii}) G_{ii}$. Average over $i$.
+\end{proof}
+
+\begin{lemma}[Eigenvectors and the resolvent]
+\label{lem:eigenvector_resolvent}
+\lean{Matrix.IsHermitian.normSq_apply_le_of_mulVec_eq}
+\leanok % sync
+\uses{def:greenFunction} % sync
+Let $u$ be an eigenvector of the Hermitian matrix $A$ with eigenvalue $x$. For $\im z \ne 0$ and
+every index $j$,
+\[ |u_j|^2 \le |x - z|^2 \, \frac{\im G_{jj}(z)}{\im z} \, \|u\|^2. \]
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:ward} % sync
+$u = (x - z) G(z) u$, so $|u_j|^2 \le |x - z|^2 \sum_k |G_{jk}|^2 \, \|u\|^2$ by the
+Cauchy--Schwarz inequality, and the Ward identity evaluates the sum.
+\end{proof}
+
+\section{Perturbation of eigenvalues}
+
+Here $\lambda^\downarrow_0(A) \ge \dots \ge \lambda^\downarrow_{N-1}(A)$ are the eigenvalues of a
+Hermitian matrix in decreasing order (mathlib's \code{eigenvalues₀}). Mathlib has the spectral
+theorem for Hermitian matrices and neither the min-max principle nor interlacing; the proofs go
+around both by counting dimensions. The global laws do not use this section. One example does:
+the proof of Theorem~\ref{thm:lindeberg_fails} uses a lemma of the same Lean file that bounds
+from below the multiplicity of an eigenvalue.
+
+\begin{theorem}[Weyl's inequality]
+\label{thm:weyl}
+\lean{Matrix.IsHermitian.abs_eigenvalues₀_sub_eigenvalues₀_le}
+\leanok % sync
+For Hermitian $A$, $B$ and every $k$,
+$|\lambda^\downarrow_k(A) - \lambda^\downarrow_k(B)| \le \|A - B\|$, the operator norm.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+The eigenvectors of $A$ for its $k + 1$ largest eigenvalues and those of $B$ for its $N - k$
+smallest are $N + 1$ vectors in a space of dimension $N$, so some $x \ne 0$ is a combination of
+the first and of the second. Then
+$\lambda^\downarrow_k(A) \|x\|^2 \le \langle x, A x \rangle = \langle x, B x \rangle + \langle
+x, (A - B) x \rangle \le \lambda^\downarrow_k(B) \|x\|^2 + \|A - B\| \|x\|^2$. Exchange $A$ and
+$B$.
+\end{proof}
+
+\begin{lemma}[Von Neumann's trace inequality for Hermitian matrices]
+\label{lem:von_neumann}
+\lean{Matrix.IsHermitian.re_trace_mul_le_sum_eigenvalues_mul}
+\leanok % sync
+For Hermitian $A$ and $B$,
+$\re \operatorname{tr}(AB) \le \sum_k \lambda^\downarrow_k(A) \lambda^\downarrow_k(B)$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+With $W$ the unitary matrix between the two eigenbases,
+$\operatorname{tr}(AB) = \sum_{i,j} \lambda_i(A) \lambda_j(B) |W_{ij}|^2$, and $(|W_{ij}|^2)$ is
+doubly stochastic. By Birkhoff's theorem, which is in mathlib, it is enough to bound the sum
+when that matrix is a permutation matrix, and that is the rearrangement inequality.
+\end{proof}
+
+\begin{theorem}[Hoffman--Wielandt inequality]
+\label{thm:hoffman_wielandt}
+\lean{Matrix.IsHermitian.sum_sq_eigenvalues₀_sub_eigenvalues₀_le,
+  Matrix.IsHermitian.sum_sq_eigenvalues_sub_eigenvalues_le}
+\leanok % sync
+For Hermitian $A$ and $B$,
+\[ \sum_k \bigl( \lambda^\downarrow_k(A) - \lambda^\downarrow_k(B) \bigr)^2
+   \le \operatorname{tr} (A - B)^2. \]
+See \cite{AGZ}, Lemma~2.1.19 for real symmetric matrices and Remark~2.1.20 for Hermitian matrices.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{lem:von_neumann} % sync
+Expand both squares; the terms $\sum \lambda_k(A)^2 = \operatorname{tr} A^2$ and the same for
+$B$ cancel, and what remains is Lemma~\ref{lem:von_neumann}.
+\end{proof}
+
+\begin{corollary}[Lipschitz linear statistics]
+\label{cor:lipschitz_statistics}
+\lean{Matrix.IsHermitian.abs_integral_realSpectralMeasure_sub_le}
+\leanok % sync
+\uses{def:realSpectralMeasure} % sync
+For Hermitian $A$, $B$ and $f$ Lipschitz with constant $K$,
+\[ \Bigl| \int f \, \dd\mu_A - \int f \, \dd\mu_B \Bigr|
+   \le K \sqrt{ N^{-1} \operatorname{tr} (A - B)^2 }. \]
+\end{corollary}
+\begin{proof}
+\leanok % sync
+\uses{lem:realSpectralMeasure_eq, thm:hoffman_wielandt} % sync
+Theorem~\ref{thm:hoffman_wielandt} and the Cauchy--Schwarz inequality.
+\end{proof}
+
+\begin{theorem}[Rank inequality]
+\label{thm:rank_inequality}
+\lean{Matrix.IsHermitian.abs_realSpectralMeasure_Iic_sub_le}
+\leanok % sync
+\uses{def:realSpectralMeasure} % sync
+For Hermitian $A$, $B$ and every real $x$,
+\[ \bigl| \mu_A(-\infty, x] - \mu_B(-\infty, x] \bigr| \le \frac{\operatorname{rank}(A - B)}{N}. \]
+This is \cite{BS}, Theorem~A.43.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{lem:realSpectralMeasure_eq, def:empirical} % sync
+Let $q$ be the number of eigenvalues of $B$ at most $x$ and $r$ the rank of $A - B$. If $A$ had
+more than $q + r$ eigenvalues at most $x$, some $y \ne 0$ would be a combination of the
+corresponding eigenvectors of $A$, orthogonal to the eigenvectors of $B$ for eigenvalues at most
+$x$, and in the kernel of $A - B$. Then
+$\langle y, A y \rangle \le x \|y\|^2 < \langle y, B y \rangle = \langle y, A y \rangle$.
+\end{proof}
+
+\begin{corollary}[Rank inequality for Stieltjes transforms]
+\label{cor:rank_stieltjes}
+\lean{Matrix.IsHermitian.norm_resolventTransform_realSpectralMeasure_sub_le}
+\leanok % sync
+\uses{def:realSpectralMeasure} % sync
+For Hermitian $A$, $B$ and $\im z \ne 0$,
+\[ |s_{\mu_A}(z) - s_{\mu_B}(z)| \le \frac{\pi \operatorname{rank}(A - B)}{N \, |\im z|}. \]
+\end{corollary}
+\begin{proof}
+\leanok % sync
+\uses{lem:realSpectralMeasure_eq, thm:rank_inequality, def:empirical, lem:stieltjes_empirical} % sync
+$s_{\mu_A}(z) = \int F_A(t) (t - z)^{-2} \dd t$ with $F_A$ the distribution function of $\mu_A$,
+$\int |t - z|^{-2} \dd t = \pi / |\im z|$, and Theorem~\ref{thm:rank_inequality}.
+\end{proof}
+
+\section{Sample covariance matrices}
+
+\begin{definition}[Sample covariance matrix]
+\label{def:sampleCovariance}
+\lean{Matrix.sampleCovariance}
+\leanok % sync
+For a matrix $X$ with $p$ rows and $N$ columns over $\R$ or $\C$, the \emph{sample covariance
+matrix} is the $p \times p$ matrix $S = N^{-1} X X^*$. This is the matrix of \cite{BS}, (3.0.1):
+the columns are the observations, they are not centred by their mean, and the normalization is
+by $N$. For $N = 0$ it is $0$.
+\end{definition}
+
+\begin{definition}[Row resolvent and row form]
+\label{def:rowResolvent}
+\lean{Matrix.rowResolvent, Matrix.rowForm}
+\leanok % sync
+\uses{def:greenFunction} % sync
+For a complex matrix $X$, a real $c$, $z \in \C$ and a row index $i$, let $Y$ be $X$ without its
+row $i$. The \emph{row resolvent} is the resolvent $R^{(i)}(z)$ of $c \, Y^* Y$ at $z$, and the
+\emph{row form} is $u_i(z) = c \, x R^{(i)}(z) x^*$, where $x$ is the row of index $i$ of $X$.
+\end{definition}
+
+\begin{theorem}[Diagonal entries of the resolvent of $c X X^*$]
+\label{thm:mp_schur}
+\lean{Matrix.greenFunction_smul_mul_conjTranspose_apply_self}
+\leanok % sync
+\uses{def:greenFunction, def:rowResolvent} % sync
+For a complex matrix $X$, a real $c$ and $\im z \ne 0$, the resolvent $G$ of $c X X^*$ satisfies
+\[ G_{ii}(z) = - \frac{1}{z \, (1 + u_i(z))}. \]
+At $c = 1/N$ this rewrites one summand of \cite{BS}, (3.3.6), in the proof of Theorem~3.10.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{thm:schur} % sync
+The Schur complement formula (Theorem~\ref{thm:schur}) for $c X X^*$ gives a quadratic form in
+the resolvent of $c Y Y^*$, and
+$c \, Y^* (c Y Y^* - z)^{-1} Y = 1 + z (c Y^* Y - z)^{-1}$ turns it into $u_i$.
+\end{proof}
+
+\begin{lemma}[The two resolvents]
+\label{lem:mp_traces}
+\lean{Matrix.trace_greenFunction_smul_conjTranspose_mul_self, Matrix.norm_trace_rowResolvent_sub_le}
+\leanok % sync
+\uses{def:greenFunction, def:rowResolvent} % sync
+For $X$ with $p$ rows and $N$ columns, real $c$ and $\im z \ne 0$,
+\[ \operatorname{tr} (c X^* X - z)^{-1} = \operatorname{tr} (c X X^* - z)^{-1} - \frac{N - p}{z},
+   \qquad
+   \bigl| \operatorname{tr} R^{(i)}(z) - \operatorname{tr} (c X^* X - z)^{-1} \bigr|
+   \le \frac{2}{|\im z|}. \]
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:minor_trace} % sync
+Take the trace of $c \, X^* (c X X^* - z)^{-1} X = 1 + z (c X^* X - z)^{-1}$; the left side
+has trace $p + z \operatorname{tr} (c X X^* - z)^{-1}$. For the second bound, apply the first
+identity to $X$ and to $Y$: the two traces differ by $1/z$ and by the difference of the traces
+of the resolvents of $c X X^*$ and of its minor $c Y Y^*$, which Lemma~\ref{lem:minor_trace}
+bounds.
+\end{proof}
+
+\begin{theorem}[The Marchenko--Pastur equation, for each matrix]
+\label{thm:mp_deterministic}
+\lean{Matrix.trace_greenFunction_smul_mul_conjTranspose_sq_add}
+\leanok % sync
+\uses{def:greenFunction, def:rowResolvent} % sync
+Let $X$ have $p > 0$ rows and $N > 0$ columns, $y = p/N$, and $\im z \ne 0$. Let $G$ be the
+resolvent of $N^{-1} X X^*$, $s = p^{-1} \operatorname{tr} G(z)$, $R$ the resolvent of
+$N^{-1} X^* X$, and $u_i$ the row forms with $c = N^{-1}$. Then
+\[ y z s^2 + (z + y - 1) s + 1
+   = - \frac{z}{p} \sum_i G_{ii}(z) \bigl( u_i(z) - N^{-1} \operatorname{tr} R(z) \bigr). \]
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{lem:ward, thm:mp_schur, lem:mp_traces} % sync
+Theorem~\ref{thm:mp_schur} gives $1 + z G_{ii} (1 + u_i) = 0$. Replace $u_i$ by
+$N^{-1} \operatorname{tr} R$ plus an error, express $\operatorname{tr} R$ through
+$\operatorname{tr} G$ by Lemma~\ref{lem:mp_traces}, and average over $i$.
+\end{proof}

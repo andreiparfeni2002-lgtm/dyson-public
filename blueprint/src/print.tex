@@ -1,0 +1,29 @@
+% The printable version of the blueprint, compiled by xelatex through latexmk.
+
+\documentclass[a4paper]{report}
+
+\usepackage[margin=1.1in]{geometry}
+
+\usepackage{expl3}
+
+\usepackage{amssymb, amsthm, mathtools}
+\usepackage[unicode,colorlinks=true,linkcolor=blue,urlcolor=magenta, citecolor=blue]{hyperref}
+
+\usepackage[warnings-off={mathtools-colon,mathtools-overbracket}]{unicode-math}
+
+% Lean names contain Greek letters and subscripts, which Latin Modern Mono lacks.
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+\usepackage{xcolor}
+
+\input{macros/common}
+\input{macros/print}
+
+\title{Dyson: random matrix theory in Lean}
+\author{AI-written blueprint (Claude and Codex)\\
+  Reviewed and verified by Andrei Alexandru Parfeni}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\input{content}
+\end{document}

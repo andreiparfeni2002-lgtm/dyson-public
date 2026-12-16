@@ -1,0 +1,368 @@
+\chapter{Wigner's semicircle law}
+\label{chap:semicircle}
+
+For Wigner matrices $A_N$ of size $N$, the spectral measures of $A_N / \sqrt N$ converge weakly
+to the standard semicircle distribution $\rho_{sc}$. The library proves this under the Lindeberg
+condition, the hypothesis of \cite{BS}, Theorem~2.9, in the three modes of
+Chapter~\ref{chap:random_measures}. The proof is by the Stieltjes transform:
+\begin{enumerate}
+\item the Stieltjes transform $s_N(z)$ of the spectral measure converges in mean to $m_{sc}(z)$
+  (Sections \ref{sec:quadratic_forms} and \ref{sec:self_consistent});
+\item it is concentrated around its mean, for any Hermitian matrix with independent entries
+  (Section \ref{sec:concentration});
+\item convergence of Stieltjes transforms gives weak convergence
+  (Chapter~\ref{chap:random_measures}).
+\end{enumerate}
+Matrices are over $\K = \R$ or $\C$ and are mapped to $\C$ by Lemma~\ref{lem:toComplex}.
+
+\section{The Lindeberg condition}
+
+\begin{definition}[Lindeberg condition]
+\label{def:LindebergCondition}
+\lean{ProbabilityTheory.LindebergCondition}
+\leanok % sync
+A sequence of measures $\mu_N$ on $N \times N$ matrices satisfies the \emph{Lindeberg condition}
+if for every $\eta > 0$,
+\[ \Lambda_N(\eta) = \frac{1}{N^2} \sum_{i,j} \E_{\mu_N} \bigl[ |A_{ij}|^2 ;
+   |A_{ij}| \ge \eta \sqrt N \bigr] \longrightarrow 0 . \]
+The truncated second moments are integrals in $[0, \infty]$, so that an entry whose square is
+not integrable on its tails does not satisfy the condition by a convention.
+\end{definition}
+
+The sum includes the diagonal.
+
+\begin{lemma}[Sufficient conditions]
+\label{lem:lindeberg_sufficient}
+\lean{ProbabilityTheory.lindebergCondition_of_integral_norm_pow_four_le,
+  ProbabilityTheory.lindebergCondition_of_forall_setIntegral_le,
+  ProbabilityTheory.lindebergCondition_of_eventually_ae_norm_lt}
+\leanok % sync
+\uses{def:LindebergCondition} % sync
+The Lindeberg condition holds in each of these cases:
+\begin{enumerate}
+\item the fourth moments of the entries are bounded independently of $N$;
+\item the entries are uniformly square integrable: $\E[|A_{ij}|^2 ; |A_{ij}| \ge t] \le \psi(t)$
+  for all $N, i, j, t$, with $\psi(t) \to 0$ as $t \to \infty$;
+\item for every $\eta > 0$, for large $N$, all entries are below $\eta \sqrt N$ almost surely.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\leanok % sync
+In (1), $\E[|a|^2 ; |a| \ge t] \le t^{-2} \E |a|^4$. In (2), each term is at most
+$\psi(\eta \sqrt N)$. In (3), the truncated moments vanish for large $N$.
+\end{proof}
+
+That the condition is not implied by the entries off the diagonal having variance $1$ is
+Theorem~\ref{thm:lindeberg_fails}; the matrices there have zero diagonal.
+
+\section{Quadratic forms in independent variables}
+\label{sec:quadratic_forms}
+
+\begin{lemma}[Variance of a quadratic form]
+\label{lem:quadratic_form_variance}
+\lean{ProbabilityTheory.integral_norm_sq_sum_mul_mul_conj_sub_le}
+\leanok % sync
+Let $h_k$ be independent centred complex random variables with $\E |h_k|^4 \le K$, and $B$ a
+complex matrix. Then
+\[ \E \Bigl| \sum_{k,l} h_k B_{kl} \overline{h_l} - \sum_k \E |h_k|^2 \, B_{kk} \Bigr|^2
+   \le 4 K \sum_{k,l} |B_{kl}|^2. \]
+\end{lemma}
+\begin{proof}
+\leanok % sync
+Expand the square. A product of four factors $h$ has mean zero unless the indices are paired,
+and the paired terms are bounded with $\E |h_k|^2 \E |h_l|^2 \le K$ and $\E |h_k|^4 \le K$.
+\end{proof}
+
+\begin{lemma}[Quadratic form with second moments only]
+\label{lem:quadratic_form_truncation}
+\lean{ProbabilityTheory.integral_norm_sum_mul_mul_conj_sub_le}
+\leanok % sync
+Let $h_k$, $k \in \iota$, be independent centred random variables with $\E |h_k|^2 = v$. Let $B$
+be a matrix whose sesquilinear form is bounded by $\beta$, with $|B_{kk}| \le \beta$ and
+$\sum_{k,l} |B_{kl}|^2 \le D$. Then for every $t > 0$,
+\[ \E \Bigl| \sum_{k,l} h_k B_{kl} \overline{h_l} - v \sum_k B_{kk} \Bigr|
+   \le \beta \bigl( 2 t |\iota| v + (2/t + 4) L \bigr) + \tfrac12 t (1 + 16 v D), \]
+where $L = \sum_k \E[ |h_k|^2 ; |h_k| \ge t ]$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:quadratic_form_variance} % sync
+Truncate each $h_k$ at level $t$ and centre it. The truncated variables are bounded by $2t$, so
+their fourth moments are at most $4 t^2$ times their second moments, and
+Lemma~\ref{lem:quadratic_form_variance} applies to them. The difference between the form in $h$
+and the form in the truncated variables is controlled by the bound $\beta$ on the sesquilinear
+form and by $L$.
+\end{proof}
+
+Bai and Silverstein \cite{BS}, Sections 2.2.1 and 2.3.2, truncate the whole matrix.
+This lemma confines the truncation to the variables in a single quadratic form.
+
+\section{The self-consistent equation}
+\label{sec:self_consistent}
+
+Let $c = N^{-1/2}$. For a Hermitian matrix $A$ of size $N$ and $\im z > 0$, write
+$s = s_{\mu_{cA}}(z)$, $q_i$ for the Schur form of $cA$ (Definition~\ref{def:schurForm}), and
+$G^{(i)}$ for the resolvent of the minor of $cA$.
+
+\begin{lemma}[The self-consistent equation for one matrix]
+\label{lem:self_consistent_one_matrix}
+\lean{ProbabilityTheory.norm_resolventTransform_sub_le_sum}
+\leanok % sync
+\uses{def:realSpectralMeasure, def:greenFunction, def:schurForm, def:semicircle} % sync
+For a complex Hermitian matrix $A$ of size $N \ge 1$ and $\eta = \im z > 0$,
+\[ |s - m_{sc}(z)| \le \frac{1}{N \eta^2} \sum_i \Bigl( \bigl| q_i - c^2 \tr G^{(i)} \bigr|
+   + \frac{1}{N \eta} + c \, |A_{ii}| \Bigr). \]
+There is no probability in this statement.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{def:spectralMeasure, lem:realSpectralMeasure_eq, lem:trace_resolvent, lem:ward, lem:minor_trace, thm:self_consistent_deterministic, def:empirical, lem:stieltjes_im, thm:semicircle_stability} % sync
+By Theorem~\ref{thm:self_consistent_deterministic},
+$s^2 + z s + 1 = -N^{-1} \sum_i (q_i - s - c A_{ii}) G_{ii}$, and $|G_{ii}| \le \eta^{-1}$. In
+each term replace $s = N^{-1} \tr G$ by $c^2 \tr G^{(i)}$, at a cost $(N\eta)^{-1}$ by
+Lemma~\ref{lem:minor_trace}. Stability (Theorem~\ref{thm:semicircle_stability}) divides by
+$\eta$ once more.
+\end{proof}
+
+\begin{lemma}[The Schur form concentrates]
+\label{lem:schur_form_concentrates}
+\lean{ProbabilityTheory.integral_norm_schurForm_sub_le,
+  ProbabilityTheory.integral_norm_sq_schurForm_sub_le}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:greenFunction, def:schurForm} % sync
+Let $\mu$ be a law on complex matrices with a variance profile equal to $1$ on row $i$ off the
+diagonal, $0 < c$ with $c^2 N \le 1$, $\im z \ne 0$ and $\tau > 0$. Then
+\[ \E \bigl| q_i - c^2 \tr G^{(i)} \bigr| \le
+   \frac{2 c \tau + (2/(c\tau) + 4) \, c^2 L_i}{|\im z|}
+   + \frac{c \tau}{2} \Bigl( 1 + \frac{16}{(\im z)^2} \Bigr),
+   \qquad L_i = \sum_{k \ne i} \E\bigl[ |A_{ik}|^2 ; |A_{ik}| \ge \tau \bigr]. \]
+If the entries of row $i$ have fourth moments at most $M$, then for every real $c$,
+$\E | q_i - c^2 \tr G^{(i)} |^2 \le 4 c^4 M N / (\im z)^2$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+\uses{lem:row_minor, lem:ward, lem:quadratic_form_variance, lem:quadratic_form_truncation} % sync
+Conditionally on the minor, $q_i$ is a quadratic form in the row $(c A_{ik})_{k \ne i}$ with the
+matrix $G^{(i)}$, and the row is independent of the minor (Lemma~\ref{lem:row_minor}). Apply
+Lemma~\ref{lem:quadratic_form_truncation}, respectively
+Lemma~\ref{lem:quadratic_form_variance}, with the bounds $\|G^{(i)}\| \le |\im z|^{-1}$ and
+$\sum_{k,l} |G^{(i)}_{kl}|^2 \le N / (\im z)^2$ of Lemma~\ref{lem:ward}, and integrate over the
+minor.
+\end{proof}
+
+\begin{theorem}[Convergence in mean of the Stieltjes transform, one size]
+\label{thm:mean_bound_one_size}
+\lean{ProbabilityTheory.integral_norm_resolventTransform_sub_le_of_truncation}
+\leanok % sync
+\uses{def:IsWigner, def:realSpectralMeasure, def:semicircle} % sync
+Let $\mu$ be the law of a Wigner matrix of size $N \ge 1$ over $\K$, $\zeta = \im z > 0$ and
+$\eta > 0$. With $\Lambda = \Lambda_N(\eta)$ the quantity of the Lindeberg condition,
+\[ \E |s - m_{sc}(z)| \le \frac{1}{\zeta^2} \Bigl( \frac{2 \eta + (2/\eta + 4) \Lambda}{\zeta}
+   + \frac{\eta}{2} \Bigl( 1 + \frac{16}{\zeta^2} \Bigr) + \frac{1}{N \zeta} + \eta
+   + \frac{\Lambda}{\eta} \Bigr). \]
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{def:HasVarianceProfile, lem:row_minor, def:toComplex, lem:toComplex, def:greenFunction, lem:trace_resolvent, lem:ward, def:schurForm, lem:quadratic_form_truncation, lem:self_consistent_one_matrix, lem:schur_form_concentrates} % sync
+Take the expectation in Lemma~\ref{lem:self_consistent_one_matrix} and bound the three terms.
+The first is Lemma~\ref{lem:schur_form_concentrates} with $c = N^{-1/2}$ and
+$\tau = \eta \sqrt N$, so that $c \tau = \eta$ and $\sum_i c^2 L_i \le N \Lambda$. For the
+diagonal, $c \, \E |A_{ii}| \le \eta + \eta^{-1} c^2 \, \E[ |A_{ii}|^2 ; |A_{ii}| \ge \eta \sqrt N ]$.
+\end{proof}
+
+The proof uses only second moments. The diagonal enters the Lindeberg sum $\Lambda$ and
+otherwise need only be centred with finite variance (Definition~\ref{def:IsWigner}).
+Bai and Silverstein \cite{BS}, Theorem~2.9, require unit diagonal variance.
+Tao \cite{Tao}, Theorem~2.4.2, assumes one common law on the diagonal and another above it,
+and allows a nonzero diagonal mean.
+
+\begin{theorem}[Convergence in mean of the Stieltjes transform]
+\label{thm:mean_convergence}
+\lean{ProbabilityTheory.tendsto_integral_norm_resolventTransform_realSpectralMeasure_sub_of_lindebergCondition}
+\leanok % sync
+\uses{def:IsWigner, def:realSpectralMeasure, def:semicircle, def:LindebergCondition} % sync
+Let $\mu_N$ be laws of Wigner matrices of size $N$ over $\K$ satisfying the Lindeberg condition.
+For every $z$ off the real axis, $\E_{\mu_N} |s_N(z) - m_{sc}(z)| \to 0$.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{def:HasVarianceProfile, thm:mean_bound_one_size} % sync
+In Theorem~\ref{thm:mean_bound_one_size} let $N \to \infty$: the right side tends to a multiple
+of $\eta$, and $\eta$ is arbitrary. The lower half plane follows by conjugation.
+\end{proof}
+
+\section{Concentration}
+\label{sec:concentration}
+
+\begin{lemma}[Fourth moment of a function with bounded differences]
+\label{lem:bounded_differences}
+\lean{ProbabilityTheory.integral_norm_sub_integral_pow_four_le_of_forall_norm_sub_le,
+  ProbabilityTheory.integral_sub_integral_pow_four_le_of_forall_abs_sub_le}
+\leanok % sync
+Let $\Theta$ be a bounded measurable complex function on a product of probability spaces whose
+coordinates are grouped in $K$ blocks. If changing the coordinates of one block changes
+$\Theta$ by at most $c$, then $\E |\Theta - \E \Theta|^4 \le 16 K^2 c^4$. For a real function
+the constant is $4$.
+\end{lemma}
+\begin{proof}
+\leanok % sync
+By induction on the set of blocks. Integrating out one block replaces the function by a
+function of the other blocks with the same properties, and the difference has mean zero in the
+block that was integrated out and is at most $c$. This is the martingale argument (Burkholder's
+inequality for bounded martingale differences, \cite{BS}, Lemma~2.12) written with iterated
+integrals in place of conditional expectations. The complex case applies the real one to the
+real and imaginary parts. The constants are not optimal.
+\end{proof}
+
+\begin{theorem}[Concentration of the Stieltjes transform]
+\label{thm:concentration}
+\lean{ProbabilityTheory.integral_norm_resolventTransform_sub_integral_pow_four_le}
+\leanok % sync
+\uses{def:realSpectralMeasure} % sync
+Let $\mu$ be a measure on matrices of size $N$ over $\K$ that is carried by Hermitian matrices
+and under which the entries on and above the diagonal are independent. For every real $c$ and
+$\im z \ne 0$, the Stieltjes transform $s$ of $\mu_{cA}$ satisfies
+\[ \E |s(z) - \E s(z)|^4 \le \frac{256}{N^2 (\im z)^4}. \]
+No moment of the entries is assumed.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{def:toComplex, lem:toComplex, def:hermitianEnsemble, def:spectralMeasure, lem:realSpectralMeasure_eq, def:greenFunction, lem:trace_resolvent, lem:minor_trace, def:empirical, lem:stieltjes_bounds, lem:stieltjes_empirical, lem:bounded_differences} % sync
+Group the entries on and above the diagonal in $N$ blocks, the block $k$ holding the entries
+$(k, j)$ with $k \le j$. Changing one block changes one row and the corresponding column of the
+matrix, which changes $\tr G$ by at most $2 / |\im z|$ because both matrices have the same
+minor (Lemma~\ref{lem:minor_trace}), hence $s$ by at most $2 / (N |\im z|)$. Apply
+Lemma~\ref{lem:bounded_differences} with $K = N$.
+\end{proof}
+
+The bound is summable in $N$. This is why the almost sure law needs no assumption on how the
+matrices of different sizes depend on each other.
+
+\begin{theorem}[From the mean Stieltjes transform to the spectral measure]
+\label{thm:mean_to_as}
+\lean{ProbabilityTheory.tendstoWeaklyAE_of_tendsto_integral_resolventTransform,
+  ProbabilityTheory.tendstoWeaklyInProbability_of_tendsto_integral_resolventTransform,
+  ProbabilityTheory.tendstoWeaklyInExpectation_of_tendsto_integral_resolventTransform,
+  ProbabilityTheory.tendsto_measure_le_abs_integral_sub_of_tendsto_integral_resolventTransform,
+  ProbabilityTheory.tendsto_integral_integral_of_tendsto_integral_resolventTransform}
+\leanok % sync
+\uses{def:realSpectralMeasure, def:TendstoWeaklyAE, def:TendstoWeaklyInProbability, def:TendstoWeaklyInExpectation} % sync
+Let $X_N$ be random matrices of size $N$ on one probability space, Hermitian almost surely, the
+entries of each on and above the diagonal being independent, and let $c_N$ be real numbers. If
+the mean Stieltjes transform of $\mu_{c_N X_N}$ converges to $s_\nu(z)$ at every $z$ of the upper
+half plane, for a probability measure $\nu$, then $\mu_{c_N X_N} \to \nu$ weakly, almost surely,
+in probability and in expectation. For a sequence of laws with the same properties, with no
+common probability space, the convergence holds in probability and in expectation.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{def:toComplex, lem:toComplex, def:spectralMeasure, lem:realSpectralMeasure_eq, def:greenFunction, lem:trace_resolvent, def:empirical, lem:stieltjes_bounds, lem:stieltjes_empirical, thm:stieltjes_continuity_quant, lem:spectral_random_probability, thm:ae_criterion, thm:concentration} % sync
+By Theorem~\ref{thm:concentration} and Markov's inequality,
+$\Prob( |s_N(z) - \E s_N(z)| \ge t ) \le 256 / (t^4 N^2 (\im z)^4)$. This is summable in $N$, so
+by the Borel--Cantelli lemma $s_N(z) \to s_\nu(z)$ almost surely at each $z$, and
+Theorem~\ref{thm:ae_criterion} gives almost sure weak convergence. In probability: by
+Theorem~\ref{thm:stieltjes_continuity_quant}, for a test function $f$ and $\delta > 0$ the event
+that $\int f \, \dd\mu_{c_N X_N}$ is at distance at least $\delta$ from $\int f \, \dd\nu$ is
+contained in the union of finitely many events $|s_N(z) - s_\nu(z)| \ge \eta$, whose
+probabilities tend to $0$ by the same bound; this argument needs no common probability space.
+In expectation: the test integrals are bounded by $\sup |f|$, so convergence in probability
+gives convergence of the means.
+\end{proof}
+
+\section{The semicircle law}
+
+\begin{theorem}[Wigner's semicircle law]
+\label{thm:semicircle_law}
+\lean{ProbabilityTheory.tendstoWeaklyAE_realSpectralMeasure_semicircle,
+  ProbabilityTheory.tendstoWeaklyInProbability_realSpectralMeasure_semicircle,
+  ProbabilityTheory.tendstoWeaklyInExpectation_realSpectralMeasure_semicircle}
+\leanok % sync
+\uses{def:HasWignerLaw, def:realSpectralMeasure, def:semicircle, def:TendstoWeaklyAE, def:TendstoWeaklyInProbability, def:TendstoWeaklyInExpectation, def:LindebergCondition} % sync
+Let $X_N$ be Wigner matrices of size $N$ over $\K$ on one probability space
+(Definition~\ref{def:HasWignerLaw}), whose laws satisfy the Lindeberg condition. Then the
+spectral measure of $X_N / \sqrt N$ converges weakly to $\rho_{sc}$, almost surely, in
+probability and in expectation. Nothing is assumed about how $X_N$ and $X_M$ depend on each
+other for $N \ne M$.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:IsWigner, def:toComplex, lem:toComplex, def:spectralMeasure, lem:realSpectralMeasure_eq, def:greenFunction, lem:trace_resolvent, def:empirical, lem:stieltjes_bounds, lem:stieltjes_empirical, thm:mean_convergence, thm:mean_to_as} % sync
+Theorem~\ref{thm:mean_convergence} gives the convergence of the mean Stieltjes transform, and
+Theorem~\ref{thm:mean_to_as} the rest.
+\end{proof}
+
+This is \cite{BS}, Theorem~2.9, with the same Lindeberg sum and with the variances on the
+diagonal left free, where they ask for variance $1$; \cite{AGZ}, Theorems 2.1.1 and 2.1.21, are
+statements in probability under moment assumptions.
+
+\begin{theorem}[The semicircle law for a sequence of laws]
+\label{thm:semicircle_law_laws}
+\lean{ProbabilityTheory.tendsto_integral_integral_realSpectralMeasure_semicircle}
+\leanok % sync
+\uses{def:IsWigner, def:realSpectralMeasure, def:semicircle, def:LindebergCondition} % sync
+Let $\mu_N$ be laws of Wigner matrices of size $N$ over $\K$ satisfying the Lindeberg condition.
+For every bounded continuous $f$,
+$\E_{\mu_N} \int f \, \dd\mu_{A/\sqrt N} \to \int f \, \dd\rho_{sc}$.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:toComplex, lem:toComplex, def:spectralMeasure, lem:realSpectralMeasure_eq, def:greenFunction, lem:trace_resolvent, def:empirical, lem:stieltjes_bounds, lem:stieltjes_empirical, thm:mean_convergence, thm:mean_to_as} % sync
+Theorem~\ref{thm:mean_convergence} and Theorem~\ref{thm:mean_to_as}, in the form for a sequence
+of laws.
+\end{proof}
+
+\begin{theorem}[Independent identically distributed entries]
+\label{thm:semicircle_iid}
+\lean{ProbabilityTheory.tendstoWeaklyAE_realSpectralMeasure_semicircle_of_identDistrib,
+  ProbabilityTheory.tendstoWeaklyAE_realSpectralMeasure_semicircle_of_identDistrib_upper}
+\leanok % sync
+\uses{def:hermitianEnsemble, def:realSpectralMeasure, def:semicircle, def:TendstoWeaklyAE} % sync
+Let $(X_{ij})_{i \le j}$ be independent random variables with values in $\K$, those with $i < j$
+identically distributed with mean $0$ and variance $1$, those with $i = j$ identically
+distributed, centred and square integrable. Let $A_N$ be the Hermitian matrix of size $N$ with
+entries $X_{ij}$ above the diagonal and $\re X_{ii}$ on it
+(Definition~\ref{def:hermitianEnsemble}). Then almost
+surely $\mu_{A_N / \sqrt N} \to \rho_{sc}$ weakly. This is \cite{Tao}, Theorem~2.4.2, with the
+diagonal centred; Tao allows it a nonzero mean.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:IsWigner, def:HasWignerLaw, lem:hermitianEnsemble_profile, def:LindebergCondition, lem:lindeberg_sufficient, thm:semicircle_law} % sync
+A single square integrable law is uniformly square integrable, so the Lindeberg condition holds
+by Lemma~\ref{lem:lindeberg_sufficient}~(2), and Theorem~\ref{thm:semicircle_law} applies.
+\end{proof}
+
+The second Lean statement puts every hypothesis, independence included, on what the matrix
+reads: the entries above the diagonal and the real parts of the diagonal entries.
+
+\begin{corollary}[The semicircle law for the GOE and the GUE]
+\label{cor:semicircle_gaussian}
+\lean{ProbabilityTheory.tendstoWeaklyAE_realSpectralMeasure_semicircle_of_map_eq_gaussianOrthogonalEnsemble,
+  ProbabilityTheory.tendstoWeaklyAE_realSpectralMeasure_semicircle_of_map_eq_gaussianUnitaryEnsemble,
+  ProbabilityTheory.tendsto_integral_integral_realSpectralMeasure_gaussianOrthogonalEnsemble,
+  ProbabilityTheory.tendsto_integral_integral_realSpectralMeasure_gaussianUnitaryEnsemble}
+\leanok % sync
+\uses{def:gaussianEnsembles, def:realSpectralMeasure, def:semicircle, def:TendstoWeaklyAE} % sync
+The semicircle law holds for the GOE and for the GUE, almost surely for random matrices $X_N$ on
+one probability space with these laws, and in expectation for the laws.
+\end{corollary}
+\begin{proof}
+\leanok % sync
+\uses{def:HasVarianceProfile, def:IsWigner, def:HasWignerLaw, lem:row_minor, def:toComplex, lem:toComplex, def:hermitianEnsemble, lem:hermitianEnsemble_profile, def:stdComplexGaussian, def:spectralMeasure, lem:realSpectralMeasure_eq, def:greenFunction, lem:trace_resolvent, lem:ward, def:schurForm, def:empirical, lem:stieltjes_bounds, lem:stieltjes_empirical, def:LindebergCondition, lem:lindeberg_sufficient, lem:quadratic_form_variance, lem:self_consistent_one_matrix, lem:schur_form_concentrates, thm:mean_to_as, thm:semicircle_law} % sync
+Both are Wigner matrices with fourth moments bounded independently of $N$.
+\end{proof}
+
+\begin{theorem}[The statement of the lean-eval benchmark]
+\label{thm:lean_eval}
+\lean{LeanEval.Analysis.WignerSemicircleProblem.wigner_semicircle}
+\leanok % sync
+\uses{def:lean_eval} % sync
+The statement \code{wigner\_semicircle} of the lean-eval benchmark \cite{LeanEval}, copied with
+its own definitions of the spectral measure, the semicircle distribution and the matrix, holds.
+\end{theorem}
+\begin{proof}
+\leanok % sync
+\uses{def:hermitianEnsemble, def:spectralMeasure, def:realSpectralMeasure, lem:realSpectralMeasure_eq, def:empirical, lem:empirical_map, def:semicircle, def:TendstoWeaklyAE, thm:semicircle_iid} % sync
+Its definitions are shown to agree with those of the library, and the statement is then
+Theorem~\ref{thm:semicircle_iid}.
+\end{proof}

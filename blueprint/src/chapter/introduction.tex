@@ -1,0 +1,111 @@
+\chapter{Introduction}
+
+\emph{Dyson} is a Lean~4 library of definitions and core results of random matrix theory,
+written in the style of mathlib and built on it. This blueprint is its mathematical companion.
+For each part of the library it gives the definitions and the main statements in ordinary
+notation, with a link to the Lean declaration, and for what is proved a sketch of the proof
+that the Lean follows.
+
+\textbf{This blueprint is AI-written.} Claude and Codex wrote it from the Lean source.
+Andrei Alexandru Parfeni has reviewed and verified its contents.
+
+\section{How to read this document}
+
+Every definition and statement below carries the name of one or more Lean declarations. In the
+web version the name is a link to the source, and the dependency graph shows:
+\begin{itemize}
+\item which statements are \emph{stated} in Lean (all of them: there is no statement here
+  without a Lean declaration);
+\item which are \emph{proved} in Lean, and which are proved together with everything they
+  depend on.
+\end{itemize}
+A statement followed by no proof is stated in the library with \code{sorry} in place of its
+proof. Section~\ref{sec:not_proved} groups the 27 unproved Lean declarations into 18
+blueprint statements. A few corollaries are proved in Lean \emph{from} unproved
+statements; the text says so each time, and the graph shows them as proved but not fully
+proved.
+
+\paragraph{What the build checks.} A script reads the Lean terms to mark which statements
+exist in Lean, mark which proofs are complete, and draw the dependency graph. An arrow
+from $A$ to $B$ means that the Lean declaration of $B$ uses that of $A$, possibly through
+declarations that the blueprint does not name: in its statement (dashed arrow) or in its proof
+(solid arrow). The build fails if a name does not exist, if a proof marked complete contains a
+\code{sorry}, or if a definition or an unproved statement of the library is missing from the
+blueprint.
+
+The build does not check the AI-written prose. If a statement in words differs from its
+Lean declaration, the Lean declaration takes precedence. The proof sketches describe the
+main ideas and lemmas used in the Lean proofs.
+
+\paragraph{Coverage.} The blueprint names every definition of the library and every unproved
+statement, and the main theorems that have a proof. The other proved theorems, which are the
+larger part, are auxiliary lemmas; the dependency graph looks through them. The counts change
+with every addition and are printed by \code{scripts/blueprint\_sync.py}.
+
+\section{Conventions}
+
+Functions in Lean are total, so every definition has a value even where the mathematics gives
+it none. Each definition below says what that value is when it matters. Hypotheses are placed
+on theorems, not on definitions.
+
+\begin{itemize}
+\item \textbf{Normalization.} For Wigner matrices we apply $N^{-1/2}$ in the theorems,
+  as in Tao \cite{Tao}, Section~2.4. Anderson--Guionnet--Zeitouni \cite{AGZ} include this
+  factor in (2.1.2) but use unscaled entries for the GOE and GUE in Section~2.5.1.
+  Erd\H{o}s and Yau \cite{EY} use the scaled matrix.
+\item \textbf{Stieltjes transform.} $s_\mu(z) = \int (x - z)^{-1} \mu(\dd x)$, which maps the
+  upper half plane to itself when $\mu$ is finite and not zero. The resolvent is $(A - z)^{-1}$.
+\item \textbf{Laws, not random variables.} A random matrix is given by its law, a measure on
+  the space of matrices. Statements that are almost sure or in probability take random
+  matrices on a probability space.
+\item \textbf{Scalars.} $\K$ is $\R$ or $\C$. Real symmetric and complex Hermitian matrices are
+  treated together where the mathematics allows.
+\item \textbf{$\beta$-ensembles.} The potential enters as $\exp(-\frac{\beta N}{2} \sum V(x_i))$,
+  as in Bourgade--Mody--Pain \cite{BMP}.
+\end{itemize}
+
+\section{What is proved}
+
+\begin{itemize}
+\item The theory of the Stieltjes transform of a measure on $\R$: inversion, uniqueness, and
+  the continuity theorem in a quantitative form (Chapter~\ref{chap:measures}).
+\item Resolvent identities, the Ward identity, the Schur complement formula; the inequalities
+  of Weyl and of Hoffman--Wielandt and the rank inequality (Chapter~\ref{chap:matrices}).
+\item The GOE and the GUE are invariant under conjugation; the Gaussian divisible flow is a
+  semigroup (Chapter~\ref{chap:ensembles}).
+\item \textbf{Wigner's semicircle law} under the Lindeberg condition, almost surely, in
+  probability and in expectation (Chapter~\ref{chap:semicircle}), and an example showing that
+  the condition cannot be dropped (Chapter~\ref{chap:tests}).
+\item \textbf{The Marchenko--Pastur law} under bounded fourth moments
+  (Chapter~\ref{chap:marchenko_pastur}).
+\item \textbf{The loop equations of $\beta$-ensembles}, of first and of higher rank, in moment
+  form (Chapter~\ref{chap:beta}).
+\item \textbf{Gaussian integration by parts} on a Banach space and \textbf{the Schwinger--Dyson
+  equations of the GUE} (Chapter~\ref{chap:gue}).
+\item Delocalization of eigenvectors, given the local semicircle law
+  (Chapter~\ref{chap:local}).
+\end{itemize}
+
+\section{What is stated and not proved}
+\label{sec:not_proved}
+
+\begin{itemize}
+\item The integral representation of Nevanlinna functions and three consequences
+  (Theorems \ref{thm:nevanlinna_representation}, \ref{thm:nevanlinna_stieltjes}, Lemmas
+  \ref{lem:nevanlinna_dichotomy}, \ref{lem:nevanlinna_schwarz_pick}): 5 declarations.
+\item The local semicircle law (Theorems \ref{thm:local_law_generalized},
+  \ref{thm:local_law_wigner}): 4.
+\item The spectral bound, the absence of outliers, and the two implications from the local law
+  to the density and to rigidity, and rigidity for generalized Wigner matrices (Theorems
+  \ref{thm:spectral_bound}, \ref{thm:no_outliers}, \ref{thm:density_from_local_law},
+  \ref{thm:rigidity_from_density}, \ref{thm:rigidity_generalized}): 5.
+\item The joint law of the eigenvalues of the GOE and the GUE
+  (Theorem~\ref{thm:gaussian_eigenvalues}): 2.
+\item Bulk universality (Theorems \ref{thm:ey_18_1}, \ref{thm:ey_18_2},
+  \ref{thm:ey_18_2_variant}, \ref{thm:ey_18_3}, \ref{thm:ey_18_4}) and the sine statistics of
+  the GUE (Theorem~\ref{thm:gue_sine}): 11.
+\end{itemize}
+
+Chapter~\ref{chap:local} describes the implications of the local semicircle law for
+delocalization, optimal density and rigidity. Chapter~\ref{chap:universality} states
+the bulk universality theorems without proof.
