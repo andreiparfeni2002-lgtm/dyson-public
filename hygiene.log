@@ -1,0 +1,133 @@
+== sorry report ==
+Dyson/LocalLaw/Rigidity.lean:312:  sorry
+Dyson/LocalLaw/Rigidity.lean:337:  sorry
+Dyson/LocalLaw/Rigidity.lean:365:  sorry
+Dyson/LocalLaw/Rigidity.lean:386:  sorry
+Dyson/LocalLaw/Semicircle.lean:421:  sorry
+Dyson/LocalLaw/Semicircle.lean:429:  sorry
+Dyson/LocalLaw/Semicircle.lean:443:  sorry
+Dyson/LocalLaw/Semicircle.lean:450:  sorry
+Dyson/LocalLaw/Delocalization.lean:391:  sorry
+Dyson/Analysis/Complex/Nevanlinna.lean:121:  sorry
+Dyson/Analysis/Complex/Nevanlinna.lean:126:  sorry
+Dyson/Analysis/Complex/Nevanlinna.lean:133:  sorry
+Dyson/Analysis/Complex/Nevanlinna.lean:141:  sorry
+Dyson/Analysis/Complex/Nevanlinna.lean:154:  sorry
+Dyson/Universality/GaussianEigenvalues.lean:124:  sorry
+Dyson/Universality/GaussianEigenvalues.lean:132:  sorry
+Dyson/Universality/Bulk.lean:1029:  sorry
+Dyson/Universality/Bulk.lean:1219:  sorry
+Dyson/Universality/Bulk.lean:1231:  sorry
+Dyson/Universality/Bulk.lean:1242:  sorry
+Dyson/Universality/Bulk.lean:1254:  sorry
+Dyson/Universality/Bulk.lean:1271:  sorry
+Dyson/Universality/Bulk.lean:1289:  sorry
+Dyson/Universality/Bulk.lean:1316:  sorry
+Dyson/Universality/Bulk.lean:1334:  sorry
+Dyson/Universality/Bulk.lean:1344:  sorry
+Dyson/Universality/Bulk.lean:1355:  sorry
+lines containing sorry: 27
+== forbidden constructs (axiom, native_decide) ==
+none
+== modules missing from the public imports ==
+none
+== axiom report ==
+theorems: 940
+proved with nothing assumed: 905
+depending on sorryAx: 35
+  whose own proof is a sorry: 27
+  proved from one of those: 8
+
+[isNevanlinna_iff_exists_integral,
+ IsNevanlinna.exists_eq_resolventTransform,
+ IsNevanlinna.exists_eq_resolventTransform_of_tendsto,
+ IsNevanlinna.im_pos_or_exists_eq,
+ IsNevanlinna.norm_deriv_le,
+ ProbabilityTheory.eigenvalue_rigidity,
+ ProbabilityTheory.exists_hasAveragedGapUniversalityAtEigenvalue_of_isGeneralizedWigner_complex,
+ ProbabilityTheory.exists_hasAveragedGapUniversalityAtEigenvalue_of_isGeneralizedWigner_real,
+ ProbabilityTheory.gaussianOrthogonalEnsemble_map_orderedEigenvalues,
+ ProbabilityTheory.gaussianUnitaryEnsemble_map_orderedEigenvalues,
+ ProbabilityTheory.hasAveragedEnergyUniversality_of_isGeneralizedWigner_complex,
+ ProbabilityTheory.hasAveragedEnergyUniversality_of_isGeneralizedWigner_real,
+ ProbabilityTheory.hasAveragedGapUniversality_of_isGeneralizedWigner_complex,
+ ProbabilityTheory.hasAveragedGapUniversality_of_isGeneralizedWigner_real,
+ ProbabilityTheory.hasAveragedLocalLaw_of_isSubexponentialWigner,
+ ProbabilityTheory.hasAveragedLocalLaw_of_isWigner,
+ ProbabilityTheory.hasEntrywiseLocalLaw_of_isSubexponentialWigner,
+ ProbabilityTheory.hasEntrywiseLocalLaw_of_isWigner,
+ ProbabilityTheory.hasFixedEnergyUniversality_of_isGeneralizedWigner_complex,
+ ProbabilityTheory.hasFixedEnergyUniversality_of_isGeneralizedWigner_real,
+ ProbabilityTheory.hasFixedGapUniversality_of_isGeneralizedWigner_complex,
+ ProbabilityTheory.hasFixedGapUniversality_of_isGeneralizedWigner_real,
+ ProbabilityTheory.hasNoOutliers_of_isSubexponentialWigner,
+ ProbabilityTheory.hasOptimalDensity_of_hasAveragedLocalLaw,
+ ProbabilityTheory.hasOptimalDensity_of_isSubexponentialWigner,
+ ProbabilityTheory.hasRigidity_of_isSubexponentialWigner,
+ ProbabilityTheory.hasSpectralBound_of_isSubexponentialWigner,
+ ProbabilityTheory.isDelocalizedOn_univ_of_isSubexponentialWigner,
+ ProbabilityTheory.localSemicircleLaw_averaged,
+ ProbabilityTheory.localSemicircleLaw_entrywise,
+ ProbabilityTheory.map_eigenvalueCorrelationMeasure_gaussianOrthogonalEnsemble,
+ ProbabilityTheory.map_eigenvalueCorrelationMeasure_gaussianUnitaryEnsemble,
+ ProbabilityTheory.tendsto_integral_localCorrelationMeasure_gaussianUnitaryEnsemble,
+ ProbabilityTheory.tendsto_integral_localCorrelationMeasure_of_isGeneralizedWigner,
+ ProbabilityTheory.HasRigidity.of_hasOptimalDensity]
+
+depending on other axioms: 0
+[]
+== Dyson.Core ==
+Checked 1225 Dyson declarations imported by Dyson.Core
+ProbabilityTheory.tendstoWeaklyAE_realSpectralMeasure_semicircle.{u_1, u_2} {𝕜 : Type u_1} [RCLike 𝕜] {Ω : Type u_2}
+  {mΩ : MeasurableSpace Ω} {P : MeasureTheory.Measure Ω} {X : (N : ℕ) → Ω → Matrix (Fin N) (Fin N) 𝕜}
+  (hX : ∀ (N : ℕ), ProbabilityTheory.HasWignerLaw (X N) P)
+  (hL : ProbabilityTheory.LindebergCondition fun N => MeasureTheory.Measure.map (X N) P) :
+  ProbabilityTheory.TendstoWeaklyAE P (fun N ω => (↑(√↑N)⁻¹ • X N ω).realSpectralMeasure) Filter.atTop
+    (ProbabilityTheory.semicircle 0 1)
+ProbabilityTheory.tendstoWeaklyAE_realSpectralMeasure_marchenkoPastur.{u_1, u_2} {𝕜 : Type u_1} [RCLike 𝕜] {p : ℕ → ℕ}
+  {y M : ℝ} {Ω : Type u_2} {mΩ : MeasurableSpace Ω} {P : MeasureTheory.Measure Ω} (hy : 0 < y)
+  (hp : Filter.Tendsto (fun N => ↑(p N) / ↑N) Filter.atTop (nhds y)) {X : (N : ℕ) → Ω → Matrix (Fin (p N)) (Fin N) 𝕜}
+  (hX : ∀ (N : ℕ), AEMeasurable (X N) P)
+  (hlaw : ∀ (N : ℕ), ProbabilityTheory.HasIndependentStandardizedEntries (MeasureTheory.Measure.map (X N) P))
+  (hM :
+    ∀ (N : ℕ) (i : Fin (p N)) (j : Fin N),
+      MeasureTheory.MemLp (fun ω => X N ω i j) 4 P ∧ ∫ (ω : Ω), ‖X N ω i j‖ ^ 4 ∂P ≤ M) :
+  ProbabilityTheory.TendstoWeaklyAE P (fun N ω => (X N ω).sampleCovariance.realSpectralMeasure) Filter.atTop
+    (ProbabilityTheory.marchenkoPastur y)
+ProbabilityTheory.betaEnsemble_loopEquation_resolvent_prod.{u_2} {V : ℝ → ℝ} {β : ℝ} {N : ℕ} {ι : Type u_2}
+  [DecidableEq ι] (hβ : 0 < β) (hV : ContDiff ℝ 1 V)
+  (hZ : MeasureTheory.Integrable (ProbabilityTheory.betaEnsembleWeight V β N) MeasureTheory.volume) {z : ℂ}
+  (hz : z.im ≠ 0)
+  (hVz :
+    ∀ (i : Fin N),
+      MeasureTheory.Integrable (fun x => ↑(deriv V (x i)) * (↑(x i) - z)⁻¹) (ProbabilityTheory.betaEnsemble V β N))
+  (s : Finset ι) {w : ι → ℂ} (hw : ∀ k ∈ s, (w k).im ≠ 0) :
+  ∫ (x : Fin N → ℝ),
+            ((↑N)⁻¹ * ∑ i, (↑(x i) - z)⁻¹) ^ 2 *
+              ∏ k ∈ s, (↑N)⁻¹ * ∑ j, (↑(x j) - w k)⁻¹ ∂ProbabilityTheory.betaEnsemble V β N +
+          ↑(2 / β - 1) * (↑N)⁻¹ *
+            ∫ (x : Fin N → ℝ),
+              ((↑N)⁻¹ * ∑ i, (↑(x i) - z)⁻¹ ^ 2) *
+                ∏ k ∈ s, (↑N)⁻¹ * ∑ j, (↑(x j) - w k)⁻¹ ∂ProbabilityTheory.betaEnsemble V β N +
+        ∫ (x : Fin N → ℝ),
+          ((↑N)⁻¹ * ∑ i, ↑(deriv V (x i)) * (↑(x i) - z)⁻¹) *
+            ∏ k ∈ s, (↑N)⁻¹ * ∑ j, (↑(x j) - w k)⁻¹ ∂ProbabilityTheory.betaEnsemble V β N +
+      ↑(2 / β) * (↑N)⁻¹ ^ 2 *
+        ∑ k ∈ s,
+          ∫ (x : Fin N → ℝ),
+            ((↑N)⁻¹ * ∑ i, (↑(x i) - z)⁻¹ * (↑(x i) - w k)⁻¹ ^ 2) *
+              ∏ l ∈ s.erase k, (↑N)⁻¹ * ∑ j, (↑(x j) - w l)⁻¹ ∂ProbabilityTheory.betaEnsemble V β N =
+    0
+ProbabilityTheory.integral_trace_pow_succ_mul_prod_gaussianUnitaryEnsemble.{u_1, u_3} {n : Type u_1} [Fintype n]
+  [LinearOrder n] {ι : Type u_3} [DecidableEq ι] (k : ℕ) (s : Finset ι) (m : ι → ℕ) :
+  ∫ (A : Matrix n n ℂ), (A ^ (k + 1)).trace * ∏ r ∈ s, (A ^ m r).trace ∂ProbabilityTheory.gaussianUnitaryEnsemble n =
+    ∑ l ∈ Finset.range k,
+        ∫ (A : Matrix n n ℂ),
+          (A ^ l).trace * (A ^ (k - 1 - l)).trace *
+            ∏ r ∈ s, (A ^ m r).trace ∂ProbabilityTheory.gaussianUnitaryEnsemble n +
+      ∑ r ∈ s,
+        ↑(m r) *
+          ∫ (A : Matrix n n ℂ),
+            (A ^ (k + m r - 1)).trace * ∏ r' ∈ s.erase r, (A ^ m r').trace ∂ProbabilityTheory.gaussianUnitaryEnsemble n
+Matrix.integral_pow_spectralMeasure.{u_1} {n : Type u_1} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ) (k : ℕ) :
+  ∫ (x : ℂ), x ^ k ∂A.spectralMeasure = (↑(Fintype.card n))⁻¹ * (A ^ k).trace
