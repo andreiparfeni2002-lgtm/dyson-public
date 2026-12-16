@@ -139,8 +139,10 @@ on the `ci-log` branch. Its `status.txt` identifies the branch and commit tested
 
 ## Documentation
 
-- `docs/report/report.pdf`: the written report on the project (source `report.tex` beside it).
-- [AI-written blueprint](blueprint/blueprint.pdf) and [build instructions](#blueprint).
+- [Human-written project report](docs/report/report.pdf) by Andrei Alexandru Parfeni
+  ([LaTeX source](docs/report/report.tex)).
+- [AI-written blueprint](blueprint/blueprint.pdf) by Claude and Codex, as credited on its title page.
+  Andrei Alexandru Parfeni reviewed and verified its contents. [Build instructions](#blueprint).
 
 ## Sources
 
