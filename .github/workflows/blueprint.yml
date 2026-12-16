@@ -1,8 +1,7 @@
 name: Blueprint
 
-# Builds the blueprint as a pdf and as web pages, and keeps both with the run. The repository is
-# private, so nothing is published. That the blueprint agrees with the Lean library is checked
-# in the main build, which has Lean: see scripts/blueprint_sync.py.
+# The public repository keeps the blueprint PDF and web pages as workflow artifacts.
+# The main build checks the blueprint against Lean with scripts/blueprint_sync.py.
 on:
   push:
     branches: [main]

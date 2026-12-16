@@ -124,10 +124,12 @@ leanblueprint pdf && leanblueprint web
 python3 scripts/blueprint_site.py site
 ```
 
-The pages are in `site/`. The repository is private, so they are not published; the
-"Blueprint" workflow keeps the pdf and the pages with each run. The interactive graph needs the
-folder to be served (`python3 -m http.server` in `site/`); `blueprint/dep_graph_static.html`
-is the same graph as a picture and opens from a file.
+The local build writes the pages to `site/`. In the
+[public repository](https://github.com/andreiparfeni2002-lgtm/dyson-public), the
+[Blueprint workflow](https://github.com/andreiparfeni2002-lgtm/dyson-public/actions/workflows/blueprint.yml)
+saves the PDF and web pages as artifacts. To use the interactive graph, run
+`python3 -m http.server` in `site/`. You can also open the static graph directly at
+`site/blueprint/dep_graph_static.html`.
 
 ## Continuous integration
 

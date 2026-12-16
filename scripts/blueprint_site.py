@@ -13,9 +13,8 @@ back, and a run that was interrupted during the swap is repaired by the next one
 `--allow-missing` is passed, and then the index does not link to what is missing.
 The following changes are made to the pages that `leanblueprint web` wrote:
 
-* each "Lean" link is pointed at the declaration's line in the source on GitHub. The library has
-  no API documentation to link to, and the repository is private, so the pages are not published
-  anywhere: the links work for a reader who has access to the repository;
+* each "Lean" link points to the declaration in the public GitHub repository.
+  Local builds link to `main`. GitHub Actions links to the commit for the run.
 * the interactive graph identifies the AI-written blueprint in its heading;
 * a static picture of the dependency graph is added, `blueprint/dep_graph_static.html`. The
   interactive graph needs the pages to be served over http (`python3 -m http.server` in the
@@ -30,7 +29,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO = os.environ.get("GITHUB_REPOSITORY", "andreiparfeni2002-lgtm/dyson")
+REPO = os.environ.get("GITHUB_REPOSITORY", "andreiparfeni2002-lgtm/dyson-public")
 REF = os.environ.get("GITHUB_SHA", "main")
 SOURCE = f"https://github.com/{REPO}"
 INDEX = Path("blueprint/index.jsonl")
